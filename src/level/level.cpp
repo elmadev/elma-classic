@@ -1102,8 +1102,8 @@ double level::checksum() {
     return CHECKSUM_MULTIPLIER * sum;
 }
 
-int level::initialize_objects() {
-    int apple_count = 0;
+void level::initialize_objects() {
+    total_apples = 0;
     bool start_found = false;
     for (int i = 0; i < MAX_OBJECTS; i++) {
         object* obj = objects[i];
@@ -1112,7 +1112,7 @@ int level::initialize_objects() {
             obj->floating_phase = util::random::range(1000) * 2.0 * PI / 1000.0;
             obj->active = true;
             if (obj->type == object::Type::Food) {
-                apple_count++;
+                total_apples++;
             }
 
             if (obj->type == object::Type::Start) {
@@ -1131,8 +1131,6 @@ int level::initialize_objects() {
     if (!start_found) {
         internal_error("Start object not found in level file!");
     }
-
-    return apple_count;
 }
 
 inline static int object_order(object::Type type) {

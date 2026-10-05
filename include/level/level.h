@@ -39,7 +39,9 @@ class level {
     topten_set toptens;
     int topten_file_offset; // 0 if internal level
 
+    // cached data loaded at beginning of a run
     vect2 start_position;
+    int total_apples = 0;
 
     // Create a default level
     level();
@@ -75,8 +77,7 @@ class level {
     // Get the min/max dimensions of level, optionally including objects/sprites
     void get_boundaries(double* x1, double* y1, double* x2, double* y2,
                         bool check_objects_and_sprites) const;
-    // Returns apple count.
-    int initialize_objects();
+    void initialize_objects();
     void sort_objects();
     object* get_object(int index);
 

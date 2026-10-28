@@ -27,6 +27,8 @@ if get_option('curl_verbose') == true
     add_project_arguments('-DCURL_VERBOSE', language: 'cpp')
 endif
 
+cpp = meson.get_compiler('cpp')
+
 base_sources = files(
     'src/box.cpp',
     'src/debug/profiler.cpp',
@@ -97,8 +99,6 @@ base_sources = files(
     'src/pic/pic8.cpp',
     'src/pic/piclist.cpp',
     'src/pic/surface.cpp',
-    'src/platform/native/api/api.cpp',
-    'src/platform/native/api/wrapper.cpp',
     'src/platform/sdl/gl_renderer.cpp',
     'src/platform/sdl/keyboard.cpp',
     'src/platform/sdl/scancode.cpp',
@@ -120,6 +120,17 @@ base_sources = files(
     'src/vect2.cpp',
 )
 
+if cpp.get_id() != 'emscripten'
+    base_sources += files(
+        'src/platform/native/api/api.cpp',
+        'src/platform/native/api/wrapper.cpp',
+    )
+else
+    base_sources += files(
+        'src/platform/emscripten/api/api.cpp',
+    )
+endif
+
 elma_sources = base_sources + files(
     'src/main.cpp',
 )
@@ -127,7 +138,6 @@ elma_sources = base_sources + files(
 elma_inc = include_directories('include')
 test_inc = include_directories('include', 'tests')
 
-cpp = meson.get_compiler('cpp')
 link_args = []
 cpp_args = []
 deps = []

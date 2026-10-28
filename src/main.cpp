@@ -1,8 +1,8 @@
 #include "main.h"
-#include "api/api.h"
 #include "log.h"
 #include "menu/intro.h"
 #include "menu/pic.h"
+#include "platform/api.h"
 #include "platform/implementation.h"
 #include "platform/scancode.h"
 #include <cstdlib>

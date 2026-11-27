@@ -14,6 +14,7 @@ enum class VerticalAlign { Top, Center, Bottom };
 enum class RendererType { Software, OpenGL };
 enum class FullscreenMode { Windowed, Fullscreen, FullscreenDesktop };
 enum class ChatVisibility { Shown, PublicHidden, Hidden };
+enum class AutoSaveReplay { Never, BestTime, TopTen, Finished };
 enum class CheckpointsEnabled { Never, OnlyLinear, BothIfLinear, Both };
 enum class CheckpointSpeed { Off, IfSpeedometer, On };
 
@@ -230,6 +231,7 @@ class eol_settings {
     Default<eol_table::Align> table_alignment_{eol_table::Align::Center};
     Default<ChatVisibility> chat_visibility_{ChatVisibility::Shown};
     Default<ShownTo> shown_to_{ShownTo::Everyone};
+    Default<AutoSaveReplay> automatically_save_replay_{AutoSaveReplay::Never};
 
     Default<CheckpointsEnabled> checkpoints_enabled_{CheckpointsEnabled::BothIfLinear};
     Default<VerticalAlign> checkpoint_table_vertical_pos_{VerticalAlign::Bottom};
@@ -383,6 +385,7 @@ class eol_settings {
     DECLARE_SETTING(table_alignment);
     DECLARE_SETTING(chat_visibility);
     DECLARE_SETTING_CUSTOM(shown_to);
+    DECLARE_SETTING(automatically_save_replay);
 
     DECLARE_SETTING(checkpoints_enabled);
     DECLARE_SETTING(checkpoint_table_vertical_pos);

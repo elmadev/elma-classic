@@ -15,6 +15,9 @@ namespace eol_api {
 share_interface* share;
 
 easy_handle* sequential_handle;
+easy_handle* async_handle;
+
+multi_handle* multi;
 
 void init() {
     bool static initialized = false;
@@ -27,6 +30,7 @@ void init() {
     }
 
     share = new share_interface();
+    ELMA_ASSERT(share);
     share->setopt(CURLSHOPT_SHARE, CURL_LOCK_DATA_DNS);
     share->setopt(CURLSHOPT_SHARE, CURL_LOCK_DATA_SSL_SESSION);
     share->setopt(CURLSHOPT_SHARE, CURL_LOCK_DATA_CONNECT);
@@ -40,14 +44,37 @@ void init() {
 #ifdef CURL_VERBOSE
     sequential_handle->setopt(CURLOPT_VERBOSE, 1L);
 #endif
+
+    async_handle = new easy_handle(nullptr, nullptr);
+    ELMA_ASSERT(async_handle);
+    async_handle->setopt(CURLOPT_CONNECTTIMEOUT_MS, 5000L);
+    async_handle->setopt(CURLOPT_TIMEOUT_MS, 60000L);
+    async_handle->setopt(CURLOPT_MAXFILESIZE, 40L * 1024L * 1024L);
+    async_handle->setopt(CURLOPT_USERAGENT, "Eol Client/" ELMA_VERSION USERAGENT);
+#ifdef CURL_VERBOSE
+    async_handle->setopt(CURLOPT_VERBOSE, 1L);
+#endif
+
+    multi = new multi_handle();
+    ELMA_ASSERT(multi);
+    multi->setopt(CURLMOPT_MAX_TOTAL_CONNECTIONS, 10L);
+    multi->setopt(CURLMOPT_PIPELINING, CURLPIPE_MULTIPLEX);
 }
+
+void update() { multi->perform(); }
 
 void cleanup() {
     delete sequential_handle;
     sequential_handle = nullptr;
 
+    delete async_handle;
+    async_handle = nullptr;
+
     delete share;
     share = nullptr;
+
+    delete multi;
+    multi = nullptr;
 
     curl_global_cleanup();
 }

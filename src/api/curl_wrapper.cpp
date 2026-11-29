@@ -128,24 +128,28 @@ std::string easy_handle::error_message(CURLcode code) {
     return std::string(curl_easy_strerror(code));
 }
 
-std::optional<std::string> easy_handle::perform_to_filesystem() {
-    CURLcode code = curl_easy_perform(handle);
-    bool failed = code != CURLE_OK;
-
+void easy_handle::cleanup_perform(bool failed) {
     if (file_h) {
         fclose(file_h);
         file_h = nullptr;
 
         if (failed && !file_name.empty()) {
             // Try to delete the file, but ignore any errors
-            std::filesystem::remove(file_name);
+            std::error_code ec;
+            std::filesystem::remove(file_name, ec);
         }
     }
+}
+
+std::optional<std::string> easy_handle::perform_to_filesystem() {
+    CURLcode code = curl_easy_perform(handle);
+    bool failed = code != CURLE_OK;
+
+    cleanup_perform(failed);
 
     if (failed) {
         return error_message(code);
     }
-
     return std::nullopt;
 }
 

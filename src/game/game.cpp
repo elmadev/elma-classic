@@ -703,6 +703,9 @@ static void cleanup_game_loop() {
     abort_mouse();
 
     Checkpoints->save_json();
+
+    checkpoints::Editor = false;
+    overlays::Editor = false;
 }
 
 int WhoDiedFirst = 0;

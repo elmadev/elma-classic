@@ -1,5 +1,7 @@
 #include "api/api.h"
 #include "api/curl_wrapper.h"
+#include "api/deserialize.h"
+#include "api/types.h"
 #include "eol/settings.h"
 #include <format>
 
@@ -96,6 +98,27 @@ std::optional<std::string> lgr_get(const std::string& lgr_name) {
     curl.setopt(CURLOPT_URL, url.c_str());
     curl.setopt_write_to_filesystem(std::format("lgr/{}.lgr", lgr_name));
     return curl.perform_to_filesystem();
+}
+
+// https://api.elma.online/api/lgr/info
+void async_lgr_info(const std::function<void(api_type::lgr_info)>& success,
+                    const fail_callback& fail) {
+    std::unique_ptr<easy_handle> curl = std::make_unique<easy_handle>(async_handle, nullptr);
+    std::string url = std::format("https://{}/api/lgr/info", EolSettings->api_name());
+    curl->setopt(CURLOPT_URL, url.c_str());
+    curl->setopt_write_to_buffer();
+
+    success_callback callback = [success](const std::string& /*path*/,
+                                          const std::vector<unsigned char>& buffer) -> std::string {
+        auto [data, error] = deserialize<api_type::lgr_info>(buffer);
+        if (!error.empty()) {
+            return error;
+        }
+        success(std::move(data));
+        return "";
+    };
+
+    multi->add_handle(std::move(curl), callback, fail);
 }
 
 } // namespace eol_api

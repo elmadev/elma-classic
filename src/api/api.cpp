@@ -3,6 +3,12 @@
 #include "eol/settings.h"
 #include <format>
 
+#ifdef DEBUG
+#define USERAGENT ".debug"
+#else
+#define USERAGENT ""
+#endif
+
 namespace eol_api {
 
 // Share connection data between all sequential curl-easy handles
@@ -30,7 +36,7 @@ void init() {
     sequential_handle->setopt(CURLOPT_CONNECTTIMEOUT_MS, 5000L);
     sequential_handle->setopt(CURLOPT_TIMEOUT_MS, 60000L);
     sequential_handle->setopt(CURLOPT_MAXFILESIZE, 40L * 1024L * 1024L);
-    sequential_handle->setopt(CURLOPT_USERAGENT, "Eol Client/" ELMA_VERSION);
+    sequential_handle->setopt(CURLOPT_USERAGENT, "Eol Client/" ELMA_VERSION USERAGENT);
 #ifdef CURL_VERBOSE
     sequential_handle->setopt(CURLOPT_VERBOSE, 1L);
 #endif

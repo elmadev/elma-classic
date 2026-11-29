@@ -2,6 +2,8 @@
 #define API_CURL_WRAPPER_H
 
 #include "main.h"
+#include <functional>
+#include <list>
 #include <memory>
 #include <optional>
 #include <string>
@@ -37,6 +39,8 @@ class share_interface {
 
 // Thin wrapper around libcurl-easy with error-checking and memory management
 class easy_handle {
+    friend class multi_handle;
+
     CURL* handle = nullptr;
 
     std::string wrapper_error;
@@ -85,6 +89,40 @@ class easy_handle {
 
     void setopt_write_to_filesystem(std::string destination);
     void setopt_write_to_buffer();
+};
+
+using success_callback =
+    std::function<std::string(const std::string& path, const std::vector<unsigned char>& buffer)>;
+using fail_callback = std::function<void(const std::string& error)>;
+
+// Implementation of libcurl-multi with error-checking and self-clean-up
+class multi_handle {
+    CURLM* handle = nullptr;
+
+    struct multi_transfer {
+        std::unique_ptr<easy_handle> easy;
+        success_callback success;
+        fail_callback fail;
+    };
+    std::list<multi_transfer> transfers;
+
+    static std::string error_message(CURLMcode code);
+
+  public:
+    template <typename T> void setopt(CURLMoption option, T value) {
+        CURLMcode code = curl_multi_setopt(handle, option, value);
+        if (code != CURLM_OK) {
+            internal_error("curl_multi_setopt() failed: " + error_message(code));
+        }
+    }
+
+    void add_handle(std::unique_ptr<easy_handle> easy, success_callback success,
+                    fail_callback fail);
+
+    void perform();
+
+    multi_handle();
+    ~multi_handle();
 };
 
 #endif

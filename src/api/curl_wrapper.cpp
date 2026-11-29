@@ -115,6 +115,21 @@ void easy_handle::cleanup_perform(bool failed) {
 
     // perform_to_buffer() cleanup
     data_first_callback = false;
+
+#ifdef DEBUG
+    // Print result
+    std::string url_txt = "";
+    char* url = nullptr;
+    CURLcode code = curl_easy_getinfo(handle, CURLINFO_EFFECTIVE_URL, &url);
+    if (code == CURLE_OK && url) {
+        url_txt = std::format(" from {}", url);
+    }
+    std::string file_txt = "";
+    if (!file_name.empty()) {
+        file_txt = std::format(" to {}", file_name);
+    }
+    LOG_DEBUG("easy_handle {}{}{}", failed ? "FAILED" : "SUCCESS", url_txt, file_txt);
+#endif
 }
 
 std::optional<std::string> easy_handle::perform_to_filesystem() {

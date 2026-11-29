@@ -45,6 +45,7 @@ class easy_handle {
     std::string file_name;
     FILE* file_h = nullptr;
 
+    void cleanup_perform(bool failed);
     static std::size_t write_callback_filesystem(char* ptr, size_t size, size_t nmemb,
                                                  void* userdata);
 

@@ -1,3 +1,6 @@
+#include "platform/implementation.h"
+
+#include "api/api.h"
 #include "editor/dialog.h"
 #include "editor/editor.h"
 #include "eol/eol.h"
@@ -5,7 +8,6 @@
 #include "main.h"
 #include "pic/pic8.h"
 #include "pic/surface.h"
-#include "platform/implementation.h"
 #include "platform/sdl/gl_renderer.h"
 #include "platform/sdl/keyboard.h"
 #include "platform/text_input.h"
@@ -490,6 +492,7 @@ void handle_events() {
     }
 
     keyboard::end_frame();
+    eol_api::update();
     EolClient->tick();
 }
 

@@ -7,6 +7,7 @@
 namespace eol_api {
 
 void init();
+void update();
 void cleanup();
 
 // Download an LGR to your lgr/ folder.

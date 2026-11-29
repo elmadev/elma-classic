@@ -345,11 +345,13 @@ test(
 
 test_sources = base_sources + files(
     'tests/main.cpp',
+    'tests/test_api_api.cpp',
     'tests/test_main.cpp',
     'tests/test_util_util.cpp',
 )
 
 test_list = [
+    'test_api_api_async_lgr_info',
     'test_util_util_text_parse_ascii_digit',
     'test_main_internal_error',
 ]

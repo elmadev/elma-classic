@@ -119,4 +119,21 @@ void async_lgr_info(const std::function<void(api_type::lgr_info)>& success,
     multi->add_handle(std::move(curl), callback, fail);
 }
 
+void async_eol_exe(std::string url, const std::function<void(const std::string&)>& success,
+                   const fail_callback& fail) {
+    std::unique_ptr<easy_handle> curl = std::make_unique<easy_handle>(async_handle, nullptr);
+    curl->setopt(CURLOPT_URL, url.c_str());
+    std::filesystem::create_directory("tmp");
+    curl->setopt_write_to_filesystem("tmp/elma.exe");
+
+    success_callback callback =
+        [success](const std::string& path,
+                  const std::vector<unsigned char>& /*buffer*/) -> std::string {
+        success(path);
+        return "";
+    };
+
+    multi->add_handle(std::move(curl), callback, fail);
+}
+
 } // namespace eol_api

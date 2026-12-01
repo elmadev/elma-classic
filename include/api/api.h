@@ -22,6 +22,10 @@ std::optional<std::string> lgr_get(const std::string& lgr_name);
 void async_lgr_info(const std::function<void(api_type::lgr_info)>& success,
                     const fail_callback& fail);
 
+// Get latest elma.exe
+void async_eol_exe(std::string url, const std::function<void(const std::string&)>& success,
+                   const fail_callback& fail);
+
 } // namespace eol_api
 
 #endif

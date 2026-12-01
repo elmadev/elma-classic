@@ -219,4 +219,8 @@ struct best_times_update {
     std::vector<best_times_entry> entries;
 };
 
+struct invalid_version {
+    std::string message;
+};
+
 #endif

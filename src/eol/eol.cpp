@@ -501,6 +501,12 @@ void eol::process(const battle_win_rec_download& rd) {
     }
 }
 
+void eol::process(const invalid_version& msg) {
+    EolSettings->set_play_offline(true);
+    disconnect();
+    StatusMessages->add(msg.message);
+}
+
 void eol::download_level(std::string_view name) {
     level_download_request req{};
     int size = std::min(name.size(), sizeof(req.level) - 1);

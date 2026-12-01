@@ -8,7 +8,14 @@
 #include <cstdlib>
 #include <string>
 
-int main() { menu_intro(); }
+char* ExeName;
+
+int main(int argc, char* argv[]) {
+    if (argc >= 1) {
+        ExeName = argv[0];
+    }
+    menu_intro();
+}
 
 void quit() {
     eol_api::cleanup();

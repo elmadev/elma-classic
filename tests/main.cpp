@@ -28,11 +28,15 @@ void internal_error(const std::string& message, std::source_location loc) {
         exit(0);                                                                                   \
     }
 
+char* ExeName;
+
 int main(int argc, char* argv[]) {
     if (argc < 2) {
         LOG_FATAL("Invalid commandline");
         exit(2);
     }
+
+    ExeName = argv[0];
 
     MESON_TEST_LIST;
 

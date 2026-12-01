@@ -54,6 +54,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(tag, TagIndex, Name, Hidden, Type);
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(lgr, Added, LGRIndex, LGRName, LGRDesc, KuskiIndex, Downloads,
                                    FileLink, PreviewLink, ReplayUUID, CRC, KuskiData, Tags);
 
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(update_info, version, windows, mac, linux);
+
 } // namespace api_type
 
 template <typename T>
@@ -68,4 +70,6 @@ std::pair<T, std::string> deserialize(const std::vector<unsigned char>& data) {
 
 // Entry points
 template std::pair<api_type::lgr_info, std::string>
+deserialize(const std::vector<unsigned char>& data);
+template std::pair<api_type::update_info, std::string>
 deserialize(const std::vector<unsigned char>& data);

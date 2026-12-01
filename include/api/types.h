@@ -60,6 +60,13 @@ struct lgr {
 
 using lgr_info = std::vector<lgr>;
 
+struct update_info {
+    double version;
+    std::string windows;
+    std::string mac;
+    std::string linux;
+};
+
 } // namespace api_type
 
 #endif

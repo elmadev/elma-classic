@@ -311,7 +311,7 @@ void console::register_console_commands() {
         if (!arg.empty()) {
             return;
         }
-        update::update();
+        update::check_update(true);
     });
 }
 

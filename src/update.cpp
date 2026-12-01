@@ -1,5 +1,6 @@
 #include "update.h"
 #include "api/api.h"
+#include "eol/console.h"
 #include "eol/status_messages.h"
 #include "main.h"
 #include <chrono>
@@ -7,10 +8,17 @@
 
 namespace update {
 
+namespace {
+
+double version = 0.0;
+std::string exe_url;
+
+} // namespace
+
 void install_exe(const std::string& path) {
 #ifndef _WIN32
-    StatusMessages->add("self-update not supported - please go to https://elma.online/ to update");
-#else
+    internal_error("install_exe() not supported on this platform");
+#endif
     const std::chrono::system_clock::time_point now = std::chrono::system_clock::now();
     const time_t time = std::chrono::system_clock::to_time_t(now);
     tm tm{};
@@ -31,15 +39,72 @@ void install_exe(const std::string& path) {
 
     std::filesystem::rename(path, exe_path);
 
-    StatusMessages->add(std::format("{} updated - please exit and restart the program!", ExeName));
-#endif
+    Console->add_line(std::format("{} updated - please exit and restart the program!", ExeName),
+                      console::LineType::Info);
 }
 
-void update() {
-    // File version is not checked currently
+bool newer_version() {
+    double current_version = std::stod(ELMA_VERSION);
+    return current_version < version;
+}
 
-    eol_api::async_eol_exe("https://apitest.elma.online/u/pwx8i4239r/BodyBounds.png", install_exe,
-                           nullptr);
+void handle_update(bool should_update) {
+#ifndef _WIN32
+    internal_error("handle_update() not supported on this platform");
+#endif
+
+    bool newer = newer_version();
+
+    // Background check should just inform about update
+    if (!should_update && newer) {
+        Console->add_line("An update to elma.exe is available. To apply this update, type !update",
+                          console::LineType::Info);
+        return;
+    }
+    // Manual attempt should inform about failure
+    if (!newer) {
+        Console->add_line("There is no newer version of elma.exe available for download.",
+                          console::LineType::Info);
+        return;
+    }
+    // Actually update
+    eol_api::async_eol_exe(exe_url, install_exe, nullptr);
+}
+
+void check_update(bool should_update) {
+#ifndef _WIN32
+    StatusMessages->add("self-update not supported - please go to https://elma.online/ to update");
+    return;
+#endif
+
+    if (version < 0.0) {
+        // Prevent duplicate queries
+        return;
+    }
+    if (version > 0.0) {
+        // version data already obtained
+        handle_update(should_update);
+        return;
+    }
+    version = -1.0;
+
+    eol_api::async_update_info(
+        [should_update](const api_type::update_info& data) {
+            version = data.version;
+#ifdef _WIN32
+            exe_url = data.windows;
+#endif
+#ifdef __APPLE__
+            exe_url = data.mac;
+#endif
+#ifdef __linux__
+            exe_url = data.linux;
+#endif
+
+            handle_update(should_update);
+        },
+        // Print error message only if we are trying to update - silently fail otherwise
+        should_update ? nullptr : [](const std::string&) {});
 }
 
 } // namespace update

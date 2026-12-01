@@ -3,7 +3,7 @@
 
 namespace update {
 
-void update();
+void check_update(bool should_update);
 
 } // namespace update
 

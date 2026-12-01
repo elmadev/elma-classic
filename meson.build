@@ -104,6 +104,7 @@ base_sources = files(
     'src/util/file_iter.cpp',
     'src/util/stopwatch.cpp',
     'src/util/util.cpp',
+    'src/update.cpp',
     'src/vect2.cpp',
 )
 

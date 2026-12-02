@@ -15,6 +15,7 @@
 #include "platform/utils.h"
 #include "renderer/canvas.h"
 #include "renderer/render.h"
+#include "update.h"
 #include "util/util.h"
 #include <charconv>
 #include <cstring>
@@ -304,6 +305,13 @@ void console::register_console_commands() {
         }
         name.append(".bmp");
         level_to_bmp(name.c_str());
+    });
+
+    register_command("update", [](std::string_view arg) {
+        if (!arg.empty()) {
+            return;
+        }
+        update::check_update(true);
     });
 }
 

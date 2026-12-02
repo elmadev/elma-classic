@@ -13,6 +13,7 @@
 #include "pic/surface.h"
 #include "platform/implementation.h"
 #include "renderer/render.h"
+#include "update.h"
 #include "util/stopwatch.h"
 #include "util/util.h"
 #include <filesystem>
@@ -75,6 +76,8 @@ void init_post_intro() {
     create_editor_palette();
 
     stopwatch_reset();
+
+    update::check_update(false);
 }
 
 } // namespace systems_init

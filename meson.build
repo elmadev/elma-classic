@@ -1,6 +1,19 @@
-project('elma', 'c', 'cpp', version: '1.4', meson_version: '>=1.2.0', default_options: ['cpp_std=c++20'])
+project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.2.0', default_options: ['cpp_std=c++20'])
 
+version_parts = meson.project_version().split('.')
 add_project_arguments('-DELMA_VERSION="@0@"'.format(meson.project_version()), language: 'cpp')
+add_project_arguments('-DELMA_VERSION_MAJOR=@0@'.format(version_parts[0]), language: 'cpp')
+add_project_arguments('-DELMA_VERSION_MINOR=@0@'.format(version_parts[1]), language: 'cpp')
+add_project_arguments('-DELMA_VERSION_PATCH=@0@'.format(version_parts.get(2, 0)), language: 'cpp')
+beta = version_parts.get(3, '0')
+if beta.contains('beta0')
+    error('beta version cannot be 0')
+endif
+if beta != '0' and not beta.startswith('beta')
+    error('beta version must be in the format "beta1", "beta2", etc.')
+endif
+beta = beta.replace('beta', '')
+add_project_arguments('-DELMA_VERSION_BETA=@0@'.format(beta), language: 'cpp')
 
 if get_option('buildtype') == 'debug' or get_option('buildtype') == 'debugoptimized'
     add_project_arguments('-DDEBUG', language: 'cpp')

@@ -1,4 +1,5 @@
 #include "eol/status_messages.h"
+#include "log.h"
 #include "pic/abc8.h"
 #include "pic/pic8.h"
 #include "platform/implementation.h"
@@ -10,6 +11,7 @@ constexpr long long MAX_STATUS_MESSAGE_AGE_MS = 30000;
 status_messages* StatusMessages = nullptr;
 
 void status_messages::add(std::string text) {
+    LOG_DEBUG("{}", text);
     messages_.emplace_back(std::move(text), get_milliseconds(), 0);
     if (messages_.size() > MAX_STATUS_MESSAGES) {
         messages_.pop_front();

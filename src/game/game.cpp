@@ -665,7 +665,7 @@ bool configure_game() {
 }
 
 // Common setup function
-static void setup_gameloop(const char* filename) {
+static void setup_gameloop(const char* filename, GameLoop loop) {
     reload_graphic_assets();
 
     load_best_time(filename, Single);
@@ -691,7 +691,7 @@ static void setup_gameloop(const char* filename) {
 
     OutOfBounds = false;
 
-    Checkpoints->setup();
+    Checkpoints->setup(loop == GameLoop::Replay);
 
     Lgr->pal->set();
 }
@@ -741,7 +741,7 @@ int game_loop(const char* filename, CameraMode camera_mode) {
 
     MultiplayerRec = Single ? 0 : 1;
 
-    setup_gameloop(filename);
+    setup_gameloop(filename, GameLoop::Game);
 
     double time = 0.0;
     reset_event_buffer();
@@ -1080,7 +1080,7 @@ int replay_loop(const char* filename, bool restore_player_visibility) {
     FlagTag = Rec1->flagtag();
     ExitHidden = !Single && FlagTag;
 
-    setup_gameloop(filename);
+    setup_gameloop(filename, GameLoop::Replay);
 
     reset_event_buffer();
     stopwatch_reset();
@@ -1263,7 +1263,7 @@ void render_replay(const char* level_filename) {
     Single = !MultiplayerRec;
     FlagTag = Rec1->flagtag();
     ExitHidden = !Single && FlagTag;
-    setup_gameloop(level_filename);
+    setup_gameloop(level_filename, GameLoop::Render);
 
     EolClient->enter_level(level_filename, Level, EnterMode::Replay);
 

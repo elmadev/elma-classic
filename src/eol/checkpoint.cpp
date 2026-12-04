@@ -505,7 +505,7 @@ void checkpoints::enumerate() {
     }
 }
 
-void checkpoints::setup() {
+void checkpoints::setup(bool is_replay) {
     for (checkpoint& line : linear) {
         line.state.reset();
     }
@@ -513,7 +513,7 @@ void checkpoints::setup() {
         obj.reset();
     }
 
-    CheckpointTable.reset_lines();
+    CheckpointTable.reset_lines(is_replay);
 }
 
 void checkpoints::load_level(const std::string& filename, const level& lev) {

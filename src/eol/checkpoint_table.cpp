@@ -105,17 +105,22 @@ void checkpoint_table::add_line(checkpoint_line line) {
     lines.emplace_back(std::move(line));
 }
 
-void checkpoint_table::reset_lines() {
+void checkpoint_table::reset_lines(bool is_replay) {
     abc8* font = EolSettings->large_font() ? MediumFont : SmallFont;
     name_width = COL_MARGIN + font->len("Checkpoint 0");
     time_width = COL_MARGIN + font->len("00:00");
     diff_width = COL_MARGIN + font->len("+00:00");
     speed_width = COL_MARGIN + font->len("000.00");
 
+    hide_speed = is_replay;
+
     lines.clear();
 }
 
-static bool show_speed() {
+bool checkpoint_table::show_speed() const {
+    if (hide_speed) {
+        return false;
+    }
     CheckpointSpeed speed = EolSettings->checkpoint_table_speed();
     if (speed == CheckpointSpeed::On) {
         return true;

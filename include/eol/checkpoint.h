@@ -122,7 +122,7 @@ struct checkpoints {
     void enumerate();
 
     // Prepare checkpoints for a new game loop
-    void setup();
+    void setup(bool is_replay);
 
     // Load checkpoint data for a specific level
     static void load_level(const std::string& filename, const level& lev);

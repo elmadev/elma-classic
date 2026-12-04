@@ -18,18 +18,21 @@ class checkpoint_table : public box_overlay_clickable {
 
     void middle_clicked(const game_mouse& pos) override;
 
+    bool show_speed() const;
+
     std::vector<checkpoint_line> lines;
 
-    int name_width;
-    int time_width;
-    int diff_width;
-    int speed_width;
+    bool hide_speed = false;
+    int name_width = 0;
+    int time_width = 0;
+    int diff_width = 0;
+    int speed_width = 0;
 
   public:
     checkpoint_table();
 
     void add_line(checkpoint_line line);
-    void reset_lines();
+    void reset_lines(bool is_replay);
 
     int width() const;
     void render(pic8& screen, bool force_title) const;

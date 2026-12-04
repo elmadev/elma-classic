@@ -143,7 +143,7 @@ void endpoint::right_clicked(const game_mouse& pos) {
     parent->right_clicked(pos);
 }
 
-void endpoint::set_anchor(vect2 coord) {
+vect2 endpoint::constrain_anchor_pos(vect2 coord) {
     vect2 direction = coord - other->click_anchor;
     double length = direction.length();
 
@@ -158,17 +158,14 @@ void endpoint::set_anchor(vect2 coord) {
         angle = std::round(angle / fraction) * fraction;
 
         // Set the line along the angle with the correct distance from the other end
-        click_anchor =
-            other->click_anchor + vect2{std::cos(angle) * length, std::sin(angle) * length};
-        return;
+        return other->click_anchor + vect2{std::cos(angle) * length, std::sin(angle) * length};
     }
 
     // No snap (default case)
 
     // If line as at least MINIMUM_LENGTH, then set to desired coord
     if (length >= MINIMUM_LENGTH) {
-        click_anchor = coord;
-        return;
+        return coord;
     }
 
     // Handle divide by 0 case
@@ -178,8 +175,10 @@ void endpoint::set_anchor(vect2 coord) {
 
     // If line as shorter than MINIMUM_LENGTH, project the line in a straight line
     direction.normalize();
-    click_anchor = other->click_anchor + direction * MINIMUM_LENGTH;
+    return other->click_anchor + direction * MINIMUM_LENGTH;
 }
+
+void endpoint::set_anchor(vect2 coord) { click_anchor = constrain_anchor_pos(coord); }
 
 void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
     ELMA_ASSERT(checkpoints::Editor);

@@ -42,6 +42,8 @@ struct endpoint : game_clickable {
     checkpoint* parent;
     endpoint* other;
 
+    vect2 constrain_anchor_pos(vect2 coord);
+
   public:
     void left_clicked(const game_mouse& pos) override;
     void middle_clicked(const game_mouse& pos) override;

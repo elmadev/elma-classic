@@ -9,9 +9,11 @@
 #include "main.h"
 #include "menu/pic.h"
 #include "physics/init.h"
+#include "pic/abc8.h"
 #include "pic/pic8.h"
 #include "platform/implementation.h"
 #include "platform/scancode.h"
+#include "renderer/render.h"
 #include "renderer/timer.h"
 #include "util/util.h"
 #include <algorithm>
@@ -125,6 +127,8 @@ void checkpoint_state::reset_best() {
     update_overlay_text();
 };
 
+constexpr int CHECKPOINT_OVERLAY_TEXT_OFFSET = 22;
+
 void checkpoint_state::update_position(vect2 anchor) { click_anchor = anchor; }
 
 void checkpoint_state::update_position(vect2 start, vect2 end) {
@@ -165,6 +169,15 @@ void checkpoint_state::update_overlay_text() {
     } else {
         overlay_text = std::format("{}: {} ({})", label, format_best_time(), format_best_speed());
     }
+}
+
+void checkpoint_state::render(pic8& screen, vect2 corner) const {
+    // Convert game coords to pixel position
+    int x = (int)((click_anchor.x - corner.x) * MetersToPixels);
+    int y = (int)((click_anchor.y - corner.y) * MetersToPixels) + CHECKPOINT_OVERLAY_TEXT_OFFSET;
+
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    font.write_centered(&screen, x, y, overlay_text.c_str());
 }
 
 checkpoint_state::checkpoint_state() { reset(); }
@@ -420,6 +433,10 @@ void checkpoints::render_all(pic8& screen, vect2 corner) {
     }
     for (const checkpoint& line : linear) {
         line.render(screen, corner);
+        line.state.render(screen, corner);
+    }
+    for (const checkpoint_state& obj : objects) {
+        obj.render(screen, corner);
     }
 }
 

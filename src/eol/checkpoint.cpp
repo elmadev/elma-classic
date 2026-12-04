@@ -162,13 +162,17 @@ static bool show_speed() {
 void checkpoint_state::update_overlay_text() {
     if (!best_centiseconds || !best_speed) {
         overlay_text = label;
+        overlay_text_width = 0; // unclickable
         return;
     }
+
     if (!show_speed()) {
         overlay_text = std::format("{}: {}", label, format_best_time());
     } else {
         overlay_text = std::format("{}: {} ({})", label, format_best_time(), format_best_speed());
     }
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    overlay_text_width = font.len(overlay_text.c_str());
 }
 
 void checkpoint_state::render(pic8& screen, vect2 corner) const {

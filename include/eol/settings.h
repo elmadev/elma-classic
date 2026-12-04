@@ -391,7 +391,7 @@ class eol_settings {
     DECLARE_SETTING(checkpoint_table_dy);
     DECLARE_SETTING(checkpoint_table_height);
     DECLARE_SETTING(checkpoint_table_diff);
-    DECLARE_SETTING(checkpoint_table_speed);
+    DECLARE_SETTING_CUSTOM(checkpoint_table_speed);
 };
 
 #undef SETTING_VALUE_TYPE

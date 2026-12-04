@@ -1,5 +1,6 @@
 #include "eol/settings.h"
 #include "editor/editor.h"
+#include "eol/checkpoint.h"
 #include "eol/eol.h"
 #include "game/state.h"
 #include "level/level.h"
@@ -210,6 +211,13 @@ void eol_settings::set_shown_to(ShownTo s) {
     shown_to_ = s;
     if (EolClient) {
         EolClient->announce_shown_to();
+    }
+}
+
+void eol_settings::set_checkpoint_table_speed(CheckpointSpeed s) {
+    checkpoint_table_speed_ = s;
+    if (Checkpoints) {
+        Checkpoints->enumerate();
     }
 }
 

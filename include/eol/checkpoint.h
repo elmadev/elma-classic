@@ -30,6 +30,7 @@ struct checkpoint_state {
     std::string format_best_speed() const;
 
     vect2 click_anchor;
+    std::string overlay_text;
 
     void trigger(const motorst& mot, double time, bool is_game);
     void reset();
@@ -37,6 +38,7 @@ struct checkpoint_state {
     void update_position(vect2 anchor);
     void update_position(vect2 start, vect2 end);
     void set_label(std::string new_label);
+    void update_overlay_text();
     checkpoint_state();
 };
 

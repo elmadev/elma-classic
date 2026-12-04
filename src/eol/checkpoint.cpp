@@ -109,6 +109,7 @@ void checkpoint_state::trigger(const motorst& mot, double time, bool is_game) {
               format_diff_centiseconds(), format_latest_speed());
     CheckpointTable.add_line(
         {label, format_latest_centiseconds(), format_diff_centiseconds(), format_latest_speed()});
+    update_overlay_text();
 }
 
 void checkpoint_state::reset() {
@@ -121,6 +122,7 @@ void checkpoint_state::reset() {
 void checkpoint_state::reset_best() {
     best_centiseconds.reset();
     best_speed.reset();
+    update_overlay_text();
 };
 
 void checkpoint_state::update_position(vect2 anchor) { click_anchor = anchor; }
@@ -137,7 +139,33 @@ void checkpoint_state::update_position(vect2 start, vect2 end) {
     }
 }
 
-void checkpoint_state::set_label(std::string new_label) { label = std::move(new_label); };
+void checkpoint_state::set_label(std::string new_label) {
+    label = std::move(new_label);
+    update_overlay_text();
+};
+
+static bool show_speed() {
+    CheckpointSpeed speed = EolSettings->checkpoint_table_speed();
+    if (speed == CheckpointSpeed::On) {
+        return true;
+    }
+    if (speed == CheckpointSpeed::IfSpeedometer && EolSettings->show_speedometer()) {
+        return true;
+    }
+    return false;
+}
+
+void checkpoint_state::update_overlay_text() {
+    if (!best_centiseconds || !best_speed) {
+        overlay_text = label;
+        return;
+    }
+    if (!show_speed()) {
+        overlay_text = std::format("{}: {}", label, format_best_time());
+    } else {
+        overlay_text = std::format("{}: {} ({})", label, format_best_time(), format_best_speed());
+    }
+}
 
 checkpoint_state::checkpoint_state() { reset(); }
 

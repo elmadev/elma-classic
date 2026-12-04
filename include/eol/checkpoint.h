@@ -50,7 +50,7 @@ struct endpoint : game_clickable {
     void right_clicked(const game_mouse& pos) override;
 
     // Set position while also enforcing the minimum line length
-    void set_anchor(vect2 coord);
+    void set_anchor(vect2 coord, bool constrain);
 
     static void held_callback(const game_mouse& pos, const mouse_input& input);
 

@@ -31,6 +31,7 @@ struct checkpoint_state {
 
     vect2 click_anchor;
     std::string overlay_text;
+    int overlay_text_width;
 
     // Trigger this checkpoint and update time/speed
     void trigger(const motorst& mot, double time, bool is_game);

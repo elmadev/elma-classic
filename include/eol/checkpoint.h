@@ -36,6 +36,7 @@ struct checkpoint_state {
     void reset_best();
     void update_position(vect2 anchor);
     void update_position(vect2 start, vect2 end);
+    void set_label(std::string new_label);
     checkpoint_state();
 };
 

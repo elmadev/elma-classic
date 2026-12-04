@@ -181,6 +181,11 @@ void endpoint::set_anchor(vect2 coord) {
     click_anchor = other->click_anchor + direction * MINIMUM_LENGTH;
 }
 
+void endpoint::set_pointers(checkpoint* par, endpoint* oth) {
+    parent = par;
+    other = oth;
+}
+
 void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
     ELMA_ASSERT(checkpoints::Editor);
     ELMA_ASSERT(held_end);
@@ -551,6 +556,11 @@ void checkpoints::load_level(const std::string& filename, const level& lev) {
     if (load_from_file) {
         // Load checkpoint data from file
         Checkpoints = std::move(file_cp);
+        // Loading from json results in invalid self-referential pointers, so we must fix this here
+        for (checkpoint& line : Checkpoints->linear) {
+            line.start.set_pointers(&line, &line.end);
+            line.end.set_pointers(&line, &line.start);
+        }
         if (data_expired) {
             // Only keep linear checkpoint coordinates - reset everything else
             Checkpoints->crc = crc;

@@ -50,6 +50,9 @@ struct endpoint : game_clickable {
     // Set position while also enforcing the minimum line length
     void set_anchor(vect2 coord);
 
+    // Set pointers when constructed from json file
+    void set_pointers(checkpoint* par, endpoint* oth);
+
     static void held_callback(const game_mouse& pos, const mouse_input& input);
 
     endpoint(checkpoint* parent, endpoint* other, vect2 coord)

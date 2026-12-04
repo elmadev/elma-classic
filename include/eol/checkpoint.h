@@ -29,9 +29,13 @@ struct checkpoint_state {
     std::string format_latest_speed() const;
     std::string format_best_speed() const;
 
+    vect2 click_anchor;
+
     void trigger(const motorst& mot, double time, bool is_game);
     void reset();
     void reset_best();
+    void update_position(vect2 anchor);
+    void update_position(vect2 start, vect2 end);
     checkpoint_state();
 };
 

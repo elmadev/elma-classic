@@ -137,6 +137,8 @@ void checkpoint_state::update_position(vect2 start, vect2 end) {
     }
 }
 
+void checkpoint_state::set_label(std::string new_label) { label = std::move(new_label); };
+
 checkpoint_state::checkpoint_state() { reset(); }
 
 void endpoint::left_clicked(const game_mouse& pos) {
@@ -512,11 +514,11 @@ void checkpoints::update_object(int object_id, const motorst& mot, double time, 
 void checkpoints::enumerate() {
     int line_i = 1;
     for (checkpoint& line : linear) {
-        line.state.label = std::format("Checkpoint {}", line_i++);
+        line.state.set_label(std::format("Checkpoint {}", line_i++));
     }
     int obj_i = 1;
     for (checkpoint_state& obj : objects) {
-        obj.label = std::format("Apple {}", obj_i++);
+        obj.set_label(std::format("Apple {}", obj_i++));
     }
 }
 

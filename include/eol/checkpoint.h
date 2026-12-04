@@ -32,13 +32,28 @@ struct checkpoint_state {
     vect2 click_anchor;
     std::string overlay_text;
 
+    // Trigger this checkpoint and update time/speed
     void trigger(const motorst& mot, double time, bool is_game);
+
+    // Reset latest time and speed for the next run
     void reset();
+
+    // Erase best time and speed
     void reset_best();
+
+    // Set position of text overlay
     void update_position(vect2 anchor);
     void update_position(vect2 start, vect2 end);
+
+    // Update title of this checkpoint
     void set_label(std::string new_label);
+
+    // Update text overlay contents
     void update_overlay_text();
+
+    // Render text overlay
+    void render(pic8& screen, vect2 corner) const;
+
     checkpoint_state();
 };
 

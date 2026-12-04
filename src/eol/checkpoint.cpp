@@ -178,7 +178,13 @@ vect2 endpoint::constrain_anchor_pos(vect2 coord) {
     return other->click_anchor + direction * MINIMUM_LENGTH;
 }
 
-void endpoint::set_anchor(vect2 coord) { click_anchor = constrain_anchor_pos(coord); }
+void endpoint::set_anchor(vect2 coord, bool constrain) {
+    if (constrain) {
+        click_anchor = constrain_anchor_pos(coord);
+    } else {
+        click_anchor = coord;
+    }
+}
 
 void endpoint::set_pointers(checkpoint* par, endpoint* oth) {
     parent = par;
@@ -195,7 +201,7 @@ void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
 
     if (input.left_click) {
         // Drop the checkpoint end
-        held_end->set_anchor(coord);
+        held_end->set_anchor(coord, true);
         held_end = nullptr;
         clickable::reset_callback();
     } else if (input.right_click || input.abort) {
@@ -206,13 +212,13 @@ void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
             clickable::reset_callback();
         } else {
             // Restore the checkpoint end to its previous position
-            held_end->click_anchor = last_coord;
+            held_end->set_anchor(last_coord, false);
             held_end = nullptr;
             clickable::reset_callback();
         }
     } else {
         // Update the checkpoint end position
-        held_end->set_anchor(coord);
+        held_end->set_anchor(coord, true);
     }
 }
 
@@ -255,20 +261,20 @@ void checkpoint::held_callback(const game_mouse& pos, const mouse_input& input) 
 
     if (input.left_click) {
         // Drop the checkpoint line
-        held_line->start.click_anchor = last_start + (coord - last_coord);
-        held_line->end.click_anchor = last_end + (coord - last_coord);
+        held_line->start.set_anchor(last_start + (coord - last_coord), false);
+        held_line->end.set_anchor(last_end + (coord - last_coord), false);
         held_line = nullptr;
         clickable::reset_callback();
     } else if (input.right_click || input.abort) {
         // Restore the checkpoint line to its previous position
-        held_line->start.click_anchor = last_start;
-        held_line->end.click_anchor = last_end;
+        held_line->start.set_anchor(last_start, false);
+        held_line->end.set_anchor(last_end, false);
         held_line = nullptr;
         clickable::reset_callback();
     } else {
         // Update the checkpoint line position
-        held_line->start.click_anchor = last_start + (coord - last_coord);
-        held_line->end.click_anchor = last_end + (coord - last_coord);
+        held_line->start.set_anchor(last_start + (coord - last_coord), false);
+        held_line->end.set_anchor(last_end + (coord - last_coord), false);
     }
 }
 

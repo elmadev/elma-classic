@@ -14,7 +14,7 @@ class level;
 struct motorst;
 class pic8;
 
-struct checkpoint_state {
+struct checkpoint_state : clickable {
     std::string label;
     bool active;
     std::optional<int> latest_centiseconds;
@@ -29,9 +29,37 @@ struct checkpoint_state {
     std::string format_latest_speed() const;
     std::string format_best_speed() const;
 
+    vect2 click_anchor;
+    std::string overlay_text;
+    int overlay_text_width;
+
+    // Trigger this checkpoint and update time/speed
     void trigger(const motorst& mot, double time, bool is_game);
+
+    // Reset latest time and speed for the next run
     void reset();
+
+    // Erase best time and speed
     void reset_best();
+
+    void left_clicked(const game_mouse& pos) override;
+    void middle_clicked(const game_mouse& pos) override;
+    void right_clicked(const game_mouse& pos) override;
+    int distance(const game_mouse& pos) const override;
+
+    // Set position of text overlay
+    void update_position(vect2 anchor);
+    void update_position(vect2 start, vect2 end);
+
+    // Update title of this checkpoint
+    void set_label(std::string new_label);
+
+    // Update text overlay contents
+    void update_overlay_text();
+
+    // Render text overlay
+    void render(pic8& screen, vect2 corner) const;
+
     checkpoint_state();
 };
 
@@ -42,13 +70,18 @@ struct endpoint : game_clickable {
     checkpoint* parent;
     endpoint* other;
 
+    vect2 constrain_anchor_pos(vect2 coord);
+
   public:
     void left_clicked(const game_mouse& pos) override;
     void middle_clicked(const game_mouse& pos) override;
     void right_clicked(const game_mouse& pos) override;
 
     // Set position while also enforcing the minimum line length
-    void set_anchor(vect2 coord);
+    void set_anchor(vect2 coord, bool constrain);
+
+    // Set pointers when constructed from json file
+    void set_pointers(checkpoint* par, endpoint* oth);
 
     static void held_callback(const game_mouse& pos, const mouse_input& input);
 
@@ -119,7 +152,7 @@ struct checkpoints {
     void enumerate();
 
     // Prepare checkpoints for a new game loop
-    void setup();
+    void setup(bool is_replay);
 
     // Load checkpoint data for a specific level
     static void load_level(const std::string& filename, const level& lev);

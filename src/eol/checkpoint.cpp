@@ -9,9 +9,11 @@
 #include "main.h"
 #include "menu/pic.h"
 #include "physics/init.h"
+#include "pic/abc8.h"
 #include "pic/pic8.h"
 #include "platform/implementation.h"
 #include "platform/scancode.h"
+#include "renderer/render.h"
 #include "renderer/timer.h"
 #include "util/util.h"
 #include <algorithm>
@@ -109,6 +111,7 @@ void checkpoint_state::trigger(const motorst& mot, double time, bool is_game) {
               format_diff_centiseconds(), format_latest_speed());
     CheckpointTable.add_line(
         {label, format_latest_centiseconds(), format_diff_centiseconds(), format_latest_speed()});
+    update_overlay_text();
 }
 
 void checkpoint_state::reset() {
@@ -121,7 +124,90 @@ void checkpoint_state::reset() {
 void checkpoint_state::reset_best() {
     best_centiseconds.reset();
     best_speed.reset();
+    update_overlay_text();
 };
+
+constexpr int CHECKPOINT_OVERLAY_TEXT_OFFSET = 22;
+
+void checkpoint_state::left_clicked(const game_mouse& /*pos*/) {}
+void checkpoint_state::middle_clicked(const game_mouse& /*pos*/) {}
+void checkpoint_state::right_clicked(const game_mouse& /*pos*/) { reset_best(); }
+
+int checkpoint_state::distance(const game_mouse& pos) const {
+    if (!pos.coord) {
+        return std::numeric_limits<int>::max();
+    }
+    if (overlay_text_width == 0) {
+        return std::numeric_limits<int>::max();
+    }
+
+    double x1 = click_anchor.x - overlay_text_width * PixelsToMeters;
+    double x2 = click_anchor.x + overlay_text_width * PixelsToMeters;
+
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    double y1 = click_anchor.y + CHECKPOINT_OVERLAY_TEXT_OFFSET * PixelsToMeters;
+    double y2 = y1 + font.line_height() * PixelsToMeters;
+
+    if (pos.coord->x > x1 && pos.coord->x < x2 && pos.coord->y > y1 && pos.coord->y < y2) {
+        return 0;
+    }
+    return std::numeric_limits<int>::max();
+}
+
+void checkpoint_state::update_position(vect2 anchor) { click_anchor = anchor; }
+
+void checkpoint_state::update_position(vect2 start, vect2 end) {
+    // Use the top-left-most coordinate between the two possibilities
+    vect2 v = end - start;
+    vect2 top_left{-1.0, 1.0};
+    double polarity = top_left * v;
+    if (polarity > 0.0) {
+        update_position(end);
+    } else {
+        update_position(start);
+    }
+}
+
+void checkpoint_state::set_label(std::string new_label) {
+    label = std::move(new_label);
+    update_overlay_text();
+};
+
+bool show_speed() {
+    CheckpointSpeed speed = EolSettings->checkpoint_table_speed();
+    if (speed == CheckpointSpeed::On) {
+        return true;
+    }
+    if (speed == CheckpointSpeed::IfSpeedometer && EolSettings->show_speedometer()) {
+        return true;
+    }
+    return false;
+}
+
+void checkpoint_state::update_overlay_text() {
+    if (!best_centiseconds || !best_speed) {
+        overlay_text = label;
+        overlay_text_width = 0; // unclickable
+        return;
+    }
+
+    if (!show_speed()) {
+        overlay_text = std::format("{}: {}", label, format_best_time());
+    } else {
+        overlay_text = std::format("{}: {} ({})", label, format_best_time(), format_best_speed());
+    }
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    overlay_text_width = font.len(overlay_text.c_str());
+}
+
+void checkpoint_state::render(pic8& screen, vect2 corner) const {
+    // Convert game coords to pixel position
+    int x = (int)((click_anchor.x - corner.x) * MetersToPixels);
+    int y = (int)((click_anchor.y - corner.y) * MetersToPixels) + CHECKPOINT_OVERLAY_TEXT_OFFSET;
+
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    font.write_centered(&screen, x, y, overlay_text.c_str());
+}
 
 checkpoint_state::checkpoint_state() { reset(); }
 
@@ -143,7 +229,7 @@ void endpoint::right_clicked(const game_mouse& pos) {
     parent->right_clicked(pos);
 }
 
-void endpoint::set_anchor(vect2 coord) {
+vect2 endpoint::constrain_anchor_pos(vect2 coord) {
     vect2 direction = coord - other->click_anchor;
     double length = direction.length();
 
@@ -158,17 +244,14 @@ void endpoint::set_anchor(vect2 coord) {
         angle = std::round(angle / fraction) * fraction;
 
         // Set the line along the angle with the correct distance from the other end
-        click_anchor =
-            other->click_anchor + vect2{std::cos(angle) * length, std::sin(angle) * length};
-        return;
+        return other->click_anchor + vect2{std::cos(angle) * length, std::sin(angle) * length};
     }
 
     // No snap (default case)
 
     // If line as at least MINIMUM_LENGTH, then set to desired coord
     if (length >= MINIMUM_LENGTH) {
-        click_anchor = coord;
-        return;
+        return coord;
     }
 
     // Handle divide by 0 case
@@ -178,7 +261,21 @@ void endpoint::set_anchor(vect2 coord) {
 
     // If line as shorter than MINIMUM_LENGTH, project the line in a straight line
     direction.normalize();
-    click_anchor = other->click_anchor + direction * MINIMUM_LENGTH;
+    return other->click_anchor + direction * MINIMUM_LENGTH;
+}
+
+void endpoint::set_anchor(vect2 coord, bool constrain) {
+    if (constrain) {
+        click_anchor = constrain_anchor_pos(coord);
+    } else {
+        click_anchor = coord;
+    }
+    parent->state.update_position(click_anchor, other->click_anchor);
+}
+
+void endpoint::set_pointers(checkpoint* par, endpoint* oth) {
+    parent = par;
+    other = oth;
 }
 
 void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
@@ -191,7 +288,7 @@ void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
 
     if (input.left_click) {
         // Drop the checkpoint end
-        held_end->set_anchor(coord);
+        held_end->set_anchor(coord, true);
         held_end = nullptr;
         clickable::reset_callback();
     } else if (input.right_click || input.abort) {
@@ -202,13 +299,13 @@ void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
             clickable::reset_callback();
         } else {
             // Restore the checkpoint end to its previous position
-            held_end->click_anchor = last_coord;
+            held_end->set_anchor(last_coord, false);
             held_end = nullptr;
             clickable::reset_callback();
         }
     } else {
         // Update the checkpoint end position
-        held_end->set_anchor(coord);
+        held_end->set_anchor(coord, true);
     }
 }
 
@@ -251,20 +348,20 @@ void checkpoint::held_callback(const game_mouse& pos, const mouse_input& input) 
 
     if (input.left_click) {
         // Drop the checkpoint line
-        held_line->start.click_anchor = last_start + (coord - last_coord);
-        held_line->end.click_anchor = last_end + (coord - last_coord);
+        held_line->start.set_anchor(last_start + (coord - last_coord), false);
+        held_line->end.set_anchor(last_end + (coord - last_coord), false);
         held_line = nullptr;
         clickable::reset_callback();
     } else if (input.right_click || input.abort) {
         // Restore the checkpoint line to its previous position
-        held_line->start.click_anchor = last_start;
-        held_line->end.click_anchor = last_end;
+        held_line->start.set_anchor(last_start, false);
+        held_line->end.set_anchor(last_end, false);
         held_line = nullptr;
         clickable::reset_callback();
     } else {
         // Update the checkpoint line position
-        held_line->start.click_anchor = last_start + (coord - last_coord);
-        held_line->end.click_anchor = last_end + (coord - last_coord);
+        held_line->start.set_anchor(last_start + (coord - last_coord), false);
+        held_line->end.set_anchor(last_end + (coord - last_coord), false);
     }
 }
 
@@ -370,6 +467,10 @@ void checkpoints::render_all(pic8& screen, vect2 corner) {
     }
     for (const checkpoint& line : linear) {
         line.render(screen, corner);
+        line.state.render(screen, corner);
+    }
+    for (const checkpoint_state& obj : objects) {
+        obj.render(screen, corner);
     }
 }
 
@@ -383,6 +484,28 @@ void checkpoints::get_closest(const game_mouse& pos, int& dist, clickable*& clos
     ELMA_ASSERT(!held_end);
     ELMA_ASSERT(!held_line);
 
+    for (checkpoint_state& obj : objects) {
+        int obj_dist = obj.distance(pos);
+        if (obj_dist < dist) {
+            dist = obj_dist;
+            closest = &obj;
+        }
+        if (dist == 0) {
+            // Early return optimization
+            return;
+        }
+    }
+    for (checkpoint& line : linear) {
+        int line_dist = line.state.distance(pos);
+        if (line_dist < dist) {
+            dist = line_dist;
+            closest = &line.state;
+        }
+        if (dist == 0) {
+            // Early return optimization
+            return;
+        }
+    }
     for (checkpoint& line : linear) {
         int start_dist = line.start.distance(pos);
         if (start_dist < dist) {
@@ -492,15 +615,15 @@ void checkpoints::update_object(int object_id, const motorst& mot, double time, 
 void checkpoints::enumerate() {
     int line_i = 1;
     for (checkpoint& line : linear) {
-        line.state.label = std::format("Checkpoint {}", line_i++);
+        line.state.set_label(std::format("Checkpoint {}", line_i++));
     }
     int obj_i = 1;
     for (checkpoint_state& obj : objects) {
-        obj.label = std::format("Apple {}", obj_i++);
+        obj.set_label(std::format("Apple {}", obj_i++));
     }
 }
 
-void checkpoints::setup() {
+void checkpoints::setup(bool is_replay) {
     for (checkpoint& line : linear) {
         line.state.reset();
     }
@@ -508,7 +631,7 @@ void checkpoints::setup() {
         obj.reset();
     }
 
-    CheckpointTable.reset_lines();
+    CheckpointTable.reset_lines(is_replay);
 }
 
 void checkpoints::load_level(const std::string& filename, const level& lev) {
@@ -551,6 +674,11 @@ void checkpoints::load_level(const std::string& filename, const level& lev) {
     if (load_from_file) {
         // Load checkpoint data from file
         Checkpoints = std::move(file_cp);
+        // Loading from json results in invalid self-referential pointers, so we must fix this here
+        for (checkpoint& line : Checkpoints->linear) {
+            line.start.set_pointers(&line, &line.end);
+            line.end.set_pointers(&line, &line.start);
+        }
         if (data_expired) {
             // Only keep linear checkpoint coordinates - reset everything else
             Checkpoints->crc = crc;
@@ -569,6 +697,13 @@ void checkpoints::load_level(const std::string& filename, const level& lev) {
         Checkpoints->objects.resize(apple_count);
     }
 
+    for (int i = 0; i < apple_count; i++) {
+        vect2 pos = lev.objects[food_index_offset + i]->r;
+        if (!lev.objects_flipped) {
+            pos.y *= -1.0;
+        }
+        Checkpoints->objects[i].update_position(pos);
+    }
     Checkpoints->level_filename = filename;
     Checkpoints->enumerate();
 }

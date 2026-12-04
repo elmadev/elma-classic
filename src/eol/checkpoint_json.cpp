@@ -41,8 +41,8 @@ NLOHMANN_JSON_SERIALIZE_ENUM(checkpoint::Polarity, {
                                                    });
 
 void from_json(const json& j, checkpoint& v) {
-    v.start.click_anchor = j.at("start").get<vect2>();
-    v.end.click_anchor = j.at("end").get<vect2>();
+    v.start.set_anchor(j.at("start").get<vect2>(), false);
+    v.end.set_anchor(j.at("end").get<vect2>(), false);
     j.at("polarity").get_to(v.polarity);
     j.at("records").get_to(v.state);
 }

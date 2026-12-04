@@ -14,7 +14,7 @@ class level;
 struct motorst;
 class pic8;
 
-struct checkpoint_state {
+struct checkpoint_state : clickable {
     std::string label;
     bool active;
     std::optional<int> latest_centiseconds;
@@ -41,6 +41,11 @@ struct checkpoint_state {
 
     // Erase best time and speed
     void reset_best();
+
+    void left_clicked(const game_mouse& pos) override;
+    void middle_clicked(const game_mouse& pos) override;
+    void right_clicked(const game_mouse& pos) override;
+    int distance(const game_mouse& pos) const override;
 
     // Set position of text overlay
     void update_position(vect2 anchor);

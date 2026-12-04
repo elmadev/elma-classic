@@ -129,6 +129,31 @@ void checkpoint_state::reset_best() {
 
 constexpr int CHECKPOINT_OVERLAY_TEXT_OFFSET = 22;
 
+void checkpoint_state::left_clicked(const game_mouse& /*pos*/) {}
+void checkpoint_state::middle_clicked(const game_mouse& /*pos*/) {}
+void checkpoint_state::right_clicked(const game_mouse& /*pos*/) { reset_best(); }
+
+int checkpoint_state::distance(const game_mouse& pos) const {
+    if (!pos.coord) {
+        return std::numeric_limits<int>::max();
+    }
+    if (overlay_text_width == 0) {
+        return std::numeric_limits<int>::max();
+    }
+
+    double x1 = click_anchor.x - overlay_text_width * PixelsToMeters;
+    double x2 = click_anchor.x + overlay_text_width * PixelsToMeters;
+
+    abc8& font = EolSettings->large_font() ? *MediumFont : *SmallFont;
+    double y1 = click_anchor.y + CHECKPOINT_OVERLAY_TEXT_OFFSET * PixelsToMeters;
+    double y2 = y1 + font.line_height() * PixelsToMeters;
+
+    if (pos.coord->x > x1 && pos.coord->x < x2 && pos.coord->y > y1 && pos.coord->y < y2) {
+        return 0;
+    }
+    return std::numeric_limits<int>::max();
+}
+
 void checkpoint_state::update_position(vect2 anchor) { click_anchor = anchor; }
 
 void checkpoint_state::update_position(vect2 start, vect2 end) {
@@ -454,6 +479,28 @@ void checkpoints::get_closest(const game_mouse& pos, int& dist, clickable*& clos
     ELMA_ASSERT(!held_end);
     ELMA_ASSERT(!held_line);
 
+    for (checkpoint_state& obj : objects) {
+        int obj_dist = obj.distance(pos);
+        if (obj_dist < dist) {
+            dist = obj_dist;
+            closest = &obj;
+        }
+        if (dist == 0) {
+            // Early return optimization
+            return;
+        }
+    }
+    for (checkpoint& line : linear) {
+        int line_dist = line.state.distance(pos);
+        if (line_dist < dist) {
+            dist = line_dist;
+            closest = &line.state;
+        }
+        if (dist == 0) {
+            // Early return optimization
+            return;
+        }
+    }
     for (checkpoint& line : linear) {
         int start_dist = line.start.distance(pos);
         if (start_dist < dist) {

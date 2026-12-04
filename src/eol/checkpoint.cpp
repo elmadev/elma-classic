@@ -123,6 +123,20 @@ void checkpoint_state::reset_best() {
     best_speed.reset();
 };
 
+void checkpoint_state::update_position(vect2 anchor) { click_anchor = anchor; }
+
+void checkpoint_state::update_position(vect2 start, vect2 end) {
+    // Use the top-left-most coordinate between the two possibilities
+    vect2 v = end - start;
+    vect2 top_left{-1.0, 1.0};
+    double polarity = top_left * v;
+    if (polarity > 0.0) {
+        update_position(end);
+    } else {
+        update_position(start);
+    }
+}
+
 checkpoint_state::checkpoint_state() { reset(); }
 
 void endpoint::left_clicked(const game_mouse& pos) {
@@ -184,6 +198,7 @@ void endpoint::set_anchor(vect2 coord, bool constrain) {
     } else {
         click_anchor = coord;
     }
+    parent->state.update_position(click_anchor, other->click_anchor);
 }
 
 void endpoint::held_callback(const game_mouse& pos, const mouse_input& input) {
@@ -574,6 +589,13 @@ void checkpoints::load_level(const std::string& filename, const level& lev) {
         Checkpoints->objects.resize(apple_count);
     }
 
+    for (int i = 0; i < apple_count; i++) {
+        vect2 pos = lev.objects[food_index_offset + i]->r;
+        if (!lev.objects_flipped) {
+            pos.y *= -1.0;
+        }
+        Checkpoints->objects[i].update_position(pos);
+    }
     Checkpoints->level_filename = filename;
     Checkpoints->enumerate();
 }

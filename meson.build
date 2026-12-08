@@ -1,5 +1,7 @@
 project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.11.0', default_options: ['cpp_std=c++20'])
 
+python = import('python').find_installation()
+
 version_parts = meson.project_version().split('.')
 add_project_arguments('-DELMA_VERSION="@0@"'.format(meson.project_version()), language: 'cpp')
 add_project_arguments('-DELMA_VERSION_MAJOR=@0@'.format(version_parts[0]), language: 'cpp')
@@ -285,11 +287,26 @@ sdl2_dep = dependency('sdl2',
     }
 )
 
+data_files = custom_target(
+    'data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/data/',
+        '@BUILD_ROOT@',
+        'false', # don't overwrite
+    ],
+    output: ['data_files_nothing'],
+)
+
 deps += [gl_dep, libcurl_dep, nlohmann_json_dep, sdl2_dep]
 
 executable(
     'elma',
     elma_sources,
+    data_files,
     include_directories: elma_inc,
     cpp_args: cpp_args,
     link_args: link_args,
@@ -332,7 +349,6 @@ endif
 
 test_folder = 'test'
 
-python = import('python').find_installation()
 test(
     'settings::reset_keys()',
     python,
@@ -368,10 +384,25 @@ test_header = configure_file(
     configuration: test_conf,
 )
 
+test_data_files = custom_target(
+    'test_data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/data/',
+        '@BUILD_ROOT@/' + test_folder + '/',
+        'false', # don't overwrite
+    ],
+    output: ['test_data_files_nothing'],
+)
+
 test_exec = executable(
     'tests',
     test_sources,
     test_header,
+    test_data_files,
     include_directories: test_inc,
     cpp_args: cpp_args,
     link_args: link_args,

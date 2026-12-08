@@ -1,4 +1,4 @@
-project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.2.0', default_options: ['cpp_std=c++20'])
+project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.11.0', default_options: ['cpp_std=c++20'])
 
 version_parts = meson.project_version().split('.')
 add_project_arguments('-DELMA_VERSION="@0@"'.format(meson.project_version()), language: 'cpp')
@@ -330,6 +330,8 @@ endif
 
 # Test Suite
 
+test_folder = 'test'
+
 python = import('python').find_installation()
 test(
     'settings::reset_keys()',
@@ -360,6 +362,7 @@ endforeach
 
 test_conf = configuration_data()
 test_conf.set('MESON_TEST_LIST', test_macro)
+test_conf.set('MESON_TEST_FOLDER', '"' + test_folder + '"')
 test_header = configure_file(
     output: 'meson_test_list.h',
     configuration: test_conf,
@@ -375,6 +378,7 @@ test_exec = executable(
     dependencies: deps,
     win_subsystem: win_subsystem,
     build_by_default: false,
+    build_subdir: 'test',
 )
 
 foreach test_name : test_list

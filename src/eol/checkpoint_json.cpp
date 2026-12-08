@@ -40,9 +40,10 @@ NLOHMANN_JSON_SERIALIZE_ENUM(checkpoint::Polarity, {
                                                        {checkpoint::Polarity::Negative, "negative"},
                                                    });
 
-void from_json(const json& j, checkpoint& v) {
-    v.start.click_anchor = j.at("start").get<vect2>();
-    v.end.click_anchor = j.at("end").get<vect2>();
+// Avoid using from_json() which requires Copy/Move constructor
+void checkpoint_from_json(const json& j, checkpoint& v) {
+    j.at("start").get_to(v.start.click_anchor);
+    j.at("end").get_to(v.end.click_anchor);
     j.at("polarity").get_to(v.polarity);
     j.at("records").get_to(v.state);
 }
@@ -56,16 +57,22 @@ void to_json(json& j, const checkpoint& v) {
     };
 }
 
-void from_json(const json& j, checkpoints& v) {
+// Avoid using from_json() which requires Copy/Move constructor
+std::unique_ptr<checkpoints> checkpoints_from_json(const json& j) {
     int version = j.at("json_version").get<int>();
     if (version > CHECKPOINT_JSON_VERSION) {
         throw json::other_error::create(
             -1, "File version too new! Please update EOL to the newest version!", &j);
     }
-    j.at("crc").get_to(v.crc);
-    j.at("object_offset").get_to(v.food_index_offset);
-    j.at("linear_checkpoints").get_to(v.linear);
-    j.at("object_checkpoints").get_to(v.objects);
+    std::unique_ptr<checkpoints> v = std::make_unique<checkpoints>();
+    j.at("crc").get_to(v->crc);
+    j.at("object_offset").get_to(v->food_index_offset);
+    for (const json& linear_j : j["linear_checkpoints"]) {
+        checkpoint& linear = v->linear.emplace_back();
+        checkpoint_from_json(linear_j, linear);
+    }
+    j.at("object_checkpoints").get_to(v->objects);
+    return v;
 }
 
 void to_json(json& j, const checkpoints& v) {
@@ -125,7 +132,7 @@ std::unique_ptr<checkpoints> checkpoints::load_json(const std::string& level_fil
 
     try {
         json j = json::parse(h);
-        return std::make_unique<checkpoints>(j.get<checkpoints>());
+        return checkpoints_from_json(j);
     } catch (const json::exception& e) {
         internal_error(std::format("Failed to load checkpoint data from file: {}\nPlease delete or "
                                    "rename the corrupted file.\n{}",

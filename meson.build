@@ -362,6 +362,7 @@ test(
 
 test_sources = base_sources + files(
     'tests/main.cpp',
+    'tests/test_eol_checkpoint.cpp',
     'tests/test_main.cpp',
     'tests/test_util_util.cpp',
 )
@@ -369,6 +370,8 @@ test_sources = base_sources + files(
 test_list = [
     'test_util_util_text_parse_ascii_digit',
     'test_main_internal_error',
+    'test_eol_checkpoint_endpoint_pointers',
+    'test_eol_checkpoint_save_load',
 ]
 
 test_macro = ''
@@ -398,11 +401,26 @@ test_data_files = custom_target(
     output: ['test_data_files_nothing'],
 )
 
+test_test_data_files = custom_target(
+    'test_test_data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/tests/data/',
+        '@BUILD_ROOT@/' + test_folder + '/',
+        'true', # overwrite
+    ],
+    output: ['test_test_data_files_nothing'],
+)
+
 test_exec = executable(
     'tests',
     test_sources,
     test_header,
     test_data_files,
+    test_test_data_files,
     include_directories: test_inc,
     cpp_args: cpp_args,
     link_args: link_args,

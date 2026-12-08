@@ -56,6 +56,12 @@ struct endpoint : game_clickable {
         : game_clickable(coord),
           parent(parent),
           other(other) {}
+
+    // Disable copy/move
+    endpoint(const endpoint&) = delete;
+    endpoint& operator=(const endpoint&) = delete;
+    endpoint(endpoint&&) = delete;
+    endpoint& operator=(endpoint&&) = delete;
 };
 
 struct checkpoint : clickable {
@@ -74,6 +80,8 @@ struct checkpoint : clickable {
     void render(pic8& screen, vect2 corner) const;
     bool is_touching(const motorst& mot) const;
 
+    static void held_callback(const game_mouse& pos, const mouse_input& input);
+
     checkpoint(vect2 coord)
         : start(this, &end, coord),
           end(this, &start, coord),
@@ -83,7 +91,11 @@ struct checkpoint : clickable {
           end(this, &start, {0.0, 0.0}),
           polarity(Polarity::Both) {}
 
-    static void held_callback(const game_mouse& pos, const mouse_input& input);
+    // Disable copy/move
+    checkpoint(const checkpoint&) = delete;
+    checkpoint& operator=(const checkpoint&) = delete;
+    checkpoint(checkpoint&&) = delete;
+    checkpoint& operator=(checkpoint&&) = delete;
 };
 
 struct checkpoints {

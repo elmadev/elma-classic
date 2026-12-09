@@ -535,6 +535,7 @@ void from_json(const json& j, combo_scancode& r) { r = combo_scancode((unsigned 
                                                                                                    \
     JSON_FIELD(show_others_key)                                                                    \
     JSON_FIELD(shown_to_key)                                                                       \
+    JSON_FIELD(help_key)                                                                           \
     JSON_FIELD(spy_next_kuski_key)                                                                 \
     JSON_FIELD(spy_prev_kuski_key)                                                                 \
     JSON_FIELD(battle_queue_key)                                                                   \
@@ -727,6 +728,7 @@ void eol_settings::reset_keys() {
 
     RESET_KEY(show_others_key);
     RESET_KEY(shown_to_key);
+    RESET_KEY(help_key);
     RESET_KEY(spy_next_kuski_key);
     RESET_KEY(spy_prev_kuski_key);
     RESET_KEY(battle_queue_key);

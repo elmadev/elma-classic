@@ -451,6 +451,10 @@ static void handle_eol_inputs() {
         EolClient->cycle_shown_to();
     }
 
+    if (was_game_key_just_pressed(EolSettings->help_key())) {
+        EolClient->cycle_help_table();
+    }
+
     if (was_game_key_just_pressed(EolSettings->spy_next_kuski_key())) {
         EolClient->spy_next_kuski();
     }
@@ -656,7 +660,8 @@ bool configure_game() {
         map_viewer = true;
         checkpoints::Editor = true;
         overlays::Editor = true;
-        StatusMessages->add("Checkpoint editor enabled: click to add checkpoints");
+        StatusMessages->add(std::format("Checkpoint editor enabled: press {} for help",
+                                        dik_to_string(EolSettings->help_key())));
     } else {
         checkpoints::Editor = false;
         overlays::Editor = false;

@@ -175,6 +175,7 @@ class eol {
     }
     std::vector<finished_time> finished_times_;
     eol_table* cur_table;
+    eol_table help_table;
     eol_table players_online_table;
     eol_table battle_results_table;
     eol_table battle_queue_table;

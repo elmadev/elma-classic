@@ -1,5 +1,6 @@
 #include "eol/eol.h"
 #include "eol/console.h"
+#include "eol/help_table.h"
 #include "eol/settings.h"
 #include "eol/status_messages.h"
 #include "game/driver.h"
@@ -541,6 +542,10 @@ void eol::enter_level(const char* level_name, const level* lev, EnterMode mode) 
     if ((mode == EnterMode::Play || mode == EnterMode::Spy) && in_apple_battle()) {
         online_apple_battle.apply(*lev);
     }
+
+    if (cur_table == &help_table) {
+        help_table_text::sync_table(help_table);
+    }
 }
 
 void eol::record_apple_taken(int object_index, int num_apples) {
@@ -658,6 +663,16 @@ void eol::select_table(TableType table) {
 
 void eol::set_table(TableType table) {
     select_table(cur_table == table_for(table) ? TableType::None : table);
+}
+
+void eol::cycle_help_table() {
+    if (cur_table != &help_table) {
+        select_table(TableType::Help);
+        help_table_text::reset(help_table);
+        return;
+    }
+    bool show = help_table_text::cycle(help_table);
+    select_table(show ? TableType::Help : TableType::None);
 }
 
 void eol::render_table(pic8& dest, abc8& title_font, abc8& data_font) const {

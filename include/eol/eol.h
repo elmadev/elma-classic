@@ -99,6 +99,7 @@ class eol {
     void toggle_finished_times() { set_table(finished_times_table_type()); }
     void cycle_finished_times_filter();
     void clear_finished_times();
+    void cycle_help_table();
     void toggle_best_times() { set_table(TableType::BestTimes); }
 
     const kuski* spy_kuski();

@@ -54,11 +54,13 @@ eol::eol()
       id(0),
       id2(0),
       cur_table(nullptr),
+      help_table("Help"),
       players_online_table("Players online"),
       battle_results_table("Battle results"),
       battle_queue_table("Battle queue"),
       finished_times_table("Finished times"),
       best_times_table("Best times") {
+    help_table.set_overflow(eol_table::Overflow::WrapGroups);
     players_online_table.add_column(100, eol_table::Align::Left);
     players_online_table.add_column(100, eol_table::Align::Right);
     battle_results_table.add_column(100, eol_table::Align::Left);
@@ -632,6 +634,8 @@ eol_table* eol::table_for(TableType table) {
     switch (table) {
     case TableType::None:
         return nullptr;
+    case TableType::Help:
+        return &help_table;
     case TableType::PlayersOnline:
         return &players_online_table;
     case TableType::BattleResults:

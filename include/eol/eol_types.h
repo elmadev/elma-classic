@@ -8,6 +8,7 @@
 
 enum class TableType {
     None,
+    Help,
     PlayersOnline,
     BattleResults,
     BattleQueue,

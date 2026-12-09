@@ -208,6 +208,7 @@ static void load_function_controls(menu_nav* nav) {
     FunctionKeys.resize(0);
     LOAD_SETTING_COMBO(nav, FunctionKeys, "Show Others", show_others_key);
     LOAD_SETTING_COMBO(nav, FunctionKeys, "Shown To", shown_to_key);
+    LOAD_SETTING_COMBO(nav, FunctionKeys, "Help", help_key);
     LOAD_SETTING_COMBO(nav, FunctionKeys, "Spy Next Kuski", spy_next_kuski_key);
     LOAD_SETTING_COMBO(nav, FunctionKeys, "Spy Prev Kuski", spy_prev_kuski_key);
     LOAD_SETTING_COMBO(nav, FunctionKeys, "Battle Queue", battle_queue_key);

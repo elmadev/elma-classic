@@ -49,6 +49,14 @@
 - Front grass in front of the bike is properly zoomed
 - Level filename may be shown while watching replays via Options
 
+### Checkpoints
+
+- Checkpoint editor has been reworked - use the mouse left/middle/right-click buttons to modify checkpoints
+- Open the Help dialog (Ctrl+F1) for more information on the checkpoint editor
+- Checkpoint lines can now be diagonal
+- Checkpoints are now stored in the checkpoints/ folder instead of in the settings file
+- Best times for each checkpoint are now persisted between sessions - right click on a checkpoint time to reset it
+
 ### Console and Shortcuts
 
 - Ctrl+G: toggle "ground"/"sky" foreground/background textures

@@ -295,11 +295,11 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
 
     // Generate replay name
     std::string level_name;
-    if (internal_index) {
-        level_name = std::format("{:02}", internal_index);
-    } else {
+    if (external_filename) {
         level_name = external_filename;
         level_name.erase(level_name.size() - 4); // crop ".lev"
+    } else {
+        level_name = std::format("{:02}", internal_index + 1);
     }
 
     char player = State->player1[0];

@@ -41,7 +41,8 @@ using validate_func = std::function<bool(unsigned char input)>;
 // Prompt for input and return the entered text, or nullopt if cancelled.
 static std::optional<std::string> menu_prompt(std::string_view prompt,
                                               std::string_view default_value, int max_length,
-                                              const validate_func& validator) {
+                                              const validate_func& validator,
+                                              bool allow_empty = false) {
     // Split the prompt along \n
     std::vector<std::string> prompt_lines;
     std::size_t start = 0;
@@ -69,7 +70,7 @@ static std::optional<std::string> menu_prompt(std::string_view prompt,
             return std::nullopt;
         }
         if (was_key_just_pressed(DIK_RETURN)) {
-            if (input.empty()) {
+            if (input.empty() && !allow_empty) {
                 return std::nullopt;
             }
             return input;
@@ -159,7 +160,7 @@ static std::optional<std::string> menu_prompt(std::string_view prompt,
 
 std::optional<std::string> menu_prompt_string(std::string_view prompt,
                                               std::string_view default_value, int max_length) {
-    return menu_prompt(prompt, default_value, max_length, util::text::is_ascii_char);
+    return menu_prompt(prompt, default_value, max_length, util::text::is_ascii_char, true);
 }
 
 std::optional<std::string> menu_prompt_filename(std::string_view prompt,

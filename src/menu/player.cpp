@@ -16,7 +16,7 @@ bool menu_player_create(bool change_player1) {
 
     std::optional<std::string> new_name =
         menu_prompt_string("Please enter your name:", "", MAX_PLAYERNAME_INPUT);
-    if (!new_name) {
+    if (!new_name || new_name->empty()) {
         return false;
     }
     for (int i = 0; i < State->player_count; i++) {

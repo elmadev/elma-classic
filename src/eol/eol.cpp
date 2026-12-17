@@ -535,8 +535,10 @@ void eol::download_battle_level() {
     current_battle->download_requested = true;
 }
 
-void eol::enter_level(const char* level_name, const level* lev, EnterMode mode) {
-    struct enter_level el{.lev = lev, .name = level_name, .mode = mode};
+void eol::enter_level(const char* level_name, const level* lev, EnterMode mode, driver* driv1,
+                      driver* driv2) {
+    struct enter_level el{
+        .lev = lev, .name = level_name, .mode = mode, .driv1 = driv1, .driv2 = driv2};
     proto.send(el);
 
     if ((mode == EnterMode::Play || mode == EnterMode::Spy) && in_apple_battle()) {
@@ -548,7 +550,7 @@ void eol::enter_level(const char* level_name, const level* lev, EnterMode mode) 
     }
 }
 
-void eol::record_apple_taken(int object_index, int num_apples) {
+void eol::record_apple_taken(motorst* mot, int object_index, int num_apples) {
     if (object_index < 0 || object_index >= MAX_OBJECTS) {
         LOG_ERROR("Calling record_apple_taken with invalid object index {}", object_index);
         return;
@@ -557,6 +559,7 @@ void eol::record_apple_taken(int object_index, int num_apples) {
     record_apple_for_apple_battle(object_index);
 
     proto.send(apple_taken{
+        .mot = mot,
         .apple_index = static_cast<uint8_t>(object_index),
         .num_apples = static_cast<uint32_t>(num_apples),
     });

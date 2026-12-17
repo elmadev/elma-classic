@@ -64,7 +64,8 @@ class eol {
     void download_battle_level();
     void download_battle_win_rec() { proto.send(battle_win_rec_download_request{}); }
 
-    void enter_level(const char* level_name, const level* lev, EnterMode mode);
+    void enter_level(const char* level_name, const level* lev, EnterMode mode, driver* driv1,
+                     driver* driv2);
     void exit_level(const driver& d, const level* lev, double time, int level_apple_count,
                     bool spying);
     void send_chat(std::string_view message);
@@ -92,7 +93,7 @@ class eol {
 
     bool bike_frozen_by_countdown() const;
 
-    void record_apple_taken(int object_index, int num_apples);
+    void record_apple_taken(motorst* mot, int object_index, int num_apples);
 
     void toggle_battle_results() { set_table(TableType::BattleResults); }
     void toggle_battle_queue() { set_table(TableType::BattleQueue); }

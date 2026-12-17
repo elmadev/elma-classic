@@ -71,6 +71,8 @@ struct enter_level {
     const level* lev;
     const char* name;
     EnterMode mode;
+    driver* driv1;
+    driver* driv2;
 };
 
 struct exit_level {
@@ -92,6 +94,7 @@ struct spy_apple_data {
 };
 
 struct apple_taken {
+    motorst* mot;
     uint8_t apple_index;
     uint32_t num_apples;
 };

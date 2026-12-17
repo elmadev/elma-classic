@@ -398,7 +398,7 @@ BikeState check_object_collision(motorst* mot) {
                         apples_taken_this_step++;
                         int num_apples = apples_taken_before_this_step + apples_taken_this_step;
 
-                        EolClient->record_apple_taken(object_indices[i], num_apples);
+                        EolClient->record_apple_taken(mot, object_indices[i], num_apples);
                     } else {
                         apple_bugs_this_step++;
                     }

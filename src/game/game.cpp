@@ -757,9 +757,6 @@ int game_loop(const char* filename, CameraMode camera_mode) {
     } else if (camera_mode == CameraMode::MapViewer) {
         mode = EnterMode::Spy;
     }
-    if (Single) {
-        EolClient->enter_level(filename, Level, mode);
-    }
 
     BattleRunCripples.reset();
     if (Single && camera_mode != CameraMode::MapViewer) {
@@ -775,6 +772,10 @@ int game_loop(const char* filename, CameraMode camera_mode) {
 
     camera current_camera(camera_mode, false, State);
     current_camera.init_freecam(Level, Motor1);
+
+    if (Single) {
+        EolClient->enter_level(filename, Level, mode, &driv1, &driv2);
+    }
 
     sound_init();
     // Stay muted if no bike is visible.
@@ -1083,8 +1084,6 @@ int replay_loop(const char* filename, bool restore_player_visibility) {
     reset_event_buffer();
     stopwatch_reset();
 
-    EolClient->enter_level(filename, Level, EnterMode::Replay);
-
     replay_driver driv1(Motor1, Rec1);
     replay_driver driv2(Motor2, Rec2);
 
@@ -1094,6 +1093,8 @@ int replay_loop(const char* filename, bool restore_player_visibility) {
         current_camera.player1.draw_view = PreviousReplayDrawView1;
         current_camera.player2.draw_view = PreviousReplayDrawView2;
     }
+
+    EolClient->enter_level(filename, Level, EnterMode::Replay, &driv1, &driv2);
 
     sound_init();
     Mute = false;
@@ -1262,8 +1263,6 @@ void render_replay(const char* level_filename) {
     ExitHidden = !Single && FlagTag;
     setup_gameloop(level_filename, GameLoop::Render);
 
-    EolClient->enter_level(level_filename, Level, EnterMode::Replay);
-
     camera current_camera(CameraMode::Normal, true, State);
 
     VideoRecordingMode = true;
@@ -1271,6 +1270,8 @@ void render_replay(const char* level_filename) {
 
     replay_driver driv1(Motor1, Rec1);
     replay_driver driv2(Motor2, Rec2);
+
+    EolClient->enter_level(level_filename, Level, EnterMode::Replay, &driv1, &driv2);
 
     fps::reset();
     while (true) {

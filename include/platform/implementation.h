@@ -17,6 +17,7 @@ class palette {
 };
 
 void message_box(const char* text);
+void platform_open_url(const char* url);
 bool platform_render_error(pic8* buffer);
 
 void handle_events();

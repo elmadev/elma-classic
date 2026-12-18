@@ -1,12 +1,6 @@
 #ifndef PLATFORM_UTILS_H
 #define PLATFORM_UTILS_H
 
-#ifdef _WIN32
-#define strcmpi _strcmpi
-#define strncmpi _strncmpi
-#define strlwr _strlwr
-#endif
-
 #ifndef _WIN32
 
 #include <cstddef>

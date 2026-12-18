@@ -5,7 +5,6 @@
 #include "menu/nav.h"
 #include "menu/pic.h"
 #include "pic/abc8.h"
-#include "platform/utils.h"
 #include "util/util.h"
 #include <cstring>
 #include <format>
@@ -56,17 +55,14 @@ static void render_topten(topten* tten, const char* header, int single) {
 
 // Render the internal best times list
 void menu_internal_topten(int level, bool single) {
-    char header[100];
-    itoa(level + 1, header, 10);
-    strcat(header, ": ");
-    strcat(header, get_internal_level_name(level));
+    std::string header = std::format("{}: {}", level + 1, get_internal_level_name(level));
 
     topten* tten = &State->toptens[level].single;
     if (!single) {
         tten = &State->toptens[level].multi;
     }
 
-    render_topten(tten, header, single);
+    render_topten(tten, header.c_str(), single);
 }
 
 // Render the external best times list

@@ -276,6 +276,9 @@ void console::register_console_commands() {
     register_command("download_battle",
                      [](std::string_view /*text*/) { EolClient->download_battle_level(); });
     register_alias("dlb", "download_battle");
+    register_command("download_battle_rec",
+                     [](std::string_view /*text*/) { EolClient->download_battle_win_rec(); });
+    register_alias("dlbr", "download_battle_rec");
     register_command("levinfo", print_level_info);
 
     REGISTER_SETTINGS_BOOL(show_speedometer);

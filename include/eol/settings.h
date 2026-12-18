@@ -216,8 +216,8 @@ class eol_settings {
 
     Default<std::string> hostname_{"eol.elma.online"};
     Default<std::string> api_name_{API_NAME};
-    Default<int> tcp_port_{DEFAULT_TCP_PORT};
-    Default<int> udp_port_{DEFAULT_UDP_PORT};
+    Clamp<int> tcp_port_{1, DEFAULT_TCP_PORT, 65535};
+    Clamp<int> udp_port_{1, DEFAULT_UDP_PORT, 65535};
 
     Default<std::string> nick_{""};
     Default<std::string> password_{""};

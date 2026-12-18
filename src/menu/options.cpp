@@ -1,4 +1,5 @@
 #include "menu/options.h"
+#include "eol/eol.h"
 #include "eol/settings.h"
 #include "game/state.h"
 #include "menu/ball.h"
@@ -108,6 +109,134 @@ static void menu_lgr() {
     nav.select_row(EolSettings->default_lgr_name_persisted());
 
     nav.navigate();
+}
+
+static menu_nav centered_menu(const char* title) {
+    menu_nav nav(title);
+    nav.x_left = 0;
+    nav.x_right = 390;
+    nav.y_entries = 240;
+    nav.dy = 36;
+    nav.y_title = nav.y_entries - nav.dy;
+    return nav;
+}
+
+static std::string setting_to_string(const std::string& value) { return value; }
+
+static std::string setting_to_string(int value) { return std::to_string(value); }
+
+#define EOL_SETTING(name, setting, type, display, len)                                             \
+    nav.add_row(                                                                                   \
+        name ":", display(EolSettings->setting()), NAV_FUNC(&setting_changed) {                    \
+            auto val = menu_prompt_##type("Enter " name ":",                                       \
+                                          setting_to_string(EolSettings->setting()), len);         \
+            if (!val || val == EolSettings->setting()) {                                           \
+                return;                                                                            \
+            }                                                                                      \
+            setting_changed = true;                                                                \
+            EolSettings->persist_##setting(*val);                                                  \
+        });
+
+static bool menu_online_advanced() {
+    menu_nav nav(centered_menu("Advanced Settings"));
+
+    int choice = 0;
+    bool setting_changed = false;
+    while (true) {
+        nav.clear_entries();
+        nav.select_row(choice);
+
+        EOL_SETTING("Server", hostname, string, setting_to_string, 30);
+        EOL_SETTING("TCP Port", tcp_port, int, setting_to_string, 5);
+        EOL_SETTING("UDP Port", udp_port, int, setting_to_string, 5);
+
+        choice = nav.navigate();
+        if (choice < 0) {
+            return setting_changed;
+        }
+    }
+}
+
+void menu_online() {
+    menu_nav nav(centered_menu("Login"));
+    int choice = 0;
+    while (true) {
+        nav.clear_entries();
+        nav.select_row(choice);
+
+        bool setting_changed = false;
+        EOL_SETTING("Nick", nick, string, setting_to_string, 15);
+        EOL_SETTING(
+            "Password", password, string,
+            [](const std::string& pw) { return pw.empty() ? "" : "****"; }, 26);
+        nav.add_row(
+            "Register Online", NAV_FUNC() { platform_open_url("https://elma.online/register"); });
+        nav.add_row(
+            "Advanced Settings", "",
+            NAV_FUNC(&setting_changed) { setting_changed = menu_online_advanced(); });
+        int offline_choice = static_cast<int>(nav.row_count());
+        nav.add_row("Play Offline");
+
+        choice = nav.navigate();
+
+        if (choice == offline_choice) {
+            EolSettings->set_play_offline(true);
+            EolClient->disconnect();
+            eol_settings::write_settings();
+            return;
+        }
+
+        if (setting_changed) {
+            EolClient->disconnect();
+        }
+
+        if (setting_changed && !EolSettings->nick().empty() && !EolSettings->password().empty()) {
+            menu_pic wait;
+            wait.add_line_centered("Logging in", 320, 240);
+            wait.render();
+            EolSettings->set_play_offline(false);
+            EolClient->connect();
+            long long login_timeout = get_milliseconds() + 2000;
+
+            while (!EolClient->connected() && get_milliseconds() < login_timeout) {
+                handle_events();
+
+                if (get_any_key_just_pressed() != DIK_NONE) {
+                    break;
+                }
+
+                wait.render();
+            }
+
+            wait.clear();
+
+            if (EolClient->connected()) {
+                wait.add_line_centered("Login Successful", 320, 240);
+                wait.render();
+                long long success_timeout = get_milliseconds() + 700;
+                while (get_milliseconds() < success_timeout) {
+                    handle_events();
+
+                    if (get_any_key_just_pressed() != DIK_NONE) {
+                        break;
+                    }
+
+                    wait.render();
+                }
+
+                eol_settings::write_settings();
+                return;
+            }
+
+            wait.add_line_centered("Login Failed", 320, 240);
+            wait.loop();
+        }
+
+        if (choice < 0) {
+            eol_settings::write_settings();
+            return;
+        }
+    }
 }
 
 struct resolution {
@@ -334,6 +463,7 @@ void menu_options() {
         nav.clear_entries();
         nav.select_row(choice);
 
+        nav.add_row("Online Settings", NAV_FUNC() { menu_online(); });
         nav.add_row(
             "Play mode:", State->single ? "Single Player" : "Multiplayer",
             NAV_FUNC() { State->single = !State->single; });

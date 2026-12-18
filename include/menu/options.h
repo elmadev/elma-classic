@@ -3,6 +3,7 @@
 
 void menu_about();
 void menu_help();
+void menu_online();
 void menu_options();
 
 #endif

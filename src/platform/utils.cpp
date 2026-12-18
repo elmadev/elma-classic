@@ -1,13 +1,7 @@
 #ifndef _WIN32
 #include <cassert>
+#include <cctype>
 #include <cstring>
-#include <string>
-
-void itoa(int value, char* str, int base) {
-    assert(base == 10);
-    std::string tmp2 = std::to_string(value);
-    std::strcpy(str, tmp2.c_str());
-}
 
 int strcmpi(const char* a, const char* b) {
     char ca;

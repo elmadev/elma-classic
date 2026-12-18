@@ -3,6 +3,7 @@
 #include "game/state.h"
 #include "main.h"
 #include "menu/main.h"
+#include "menu/options.h"
 #include "menu/pic.h"
 #include "menu/player.h"
 #include "pic/pic8.h"
@@ -58,6 +59,10 @@ void menu_intro() {
                 menu_prompt_exit();
             }
         }
+    }
+
+    if (EolSettings->nick().empty() && EolSettings->password().empty()) {
+        menu_online();
     }
 
     menu_main();

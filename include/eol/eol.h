@@ -28,6 +28,7 @@ class eol {
     void reset();
 
     const char* short_nick() { return short_nick_; }
+    pic8* shirt() const { return shirt_; }
 
     std::string battle_rec_name(std::string_view level_name, uint32_t battle_id);
 
@@ -159,6 +160,7 @@ class eol {
     unsigned int id;
     unsigned int id2;
     char short_nick_[4] = {};
+    pic8* shirt_ = nullptr;
     std::vector<kuski> kuskis_;
     std::optional<battle> current_battle;
     struct {

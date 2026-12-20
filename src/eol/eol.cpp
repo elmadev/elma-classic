@@ -83,6 +83,8 @@ eol::eol()
 void eol::reset() {
     id = 0;
     id2 = 0;
+    delete shirt_;
+    shirt_ = nullptr;
     kuskis_.clear();
     current_battle.reset();
     online_apple_battle.clear();
@@ -120,6 +122,7 @@ void eol::process(const login& l) {
             std::string nick = EolSettings->nick();
             set_short_nick(nick, short_nick_);
             strncpy(self.nick, nick.c_str(), sizeof(self.nick) - 1);
+            shirt_ = load_shirt(nick);
             self.is_player = true;
             self.is_online = true;
             process(new_kuski{self});

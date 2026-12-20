@@ -90,10 +90,7 @@ static int MinimapHeight;
 static int MinimapX;
 static int MinimapDx;
 
-pic8* shirt = nullptr;
-
 void init_renderer() {
-    shirt = eol::load_shirt(EolSettings->nick());
     init_gravity_arrows();
 
     SmallFont = new abc8("small.abc", 1, 12);
@@ -822,7 +819,7 @@ static void render_view(bool player1, bool splitscreen, pic8* pic, double time, 
 
         // Draw the current player's bike
         render_bike(pic, local_flag_tag_has_flag(player1, time) || EolClient->own_bike_has_flag(),
-                    bottomleft_corner, driv.mot, &driv.meta, bike1, shirt);
+                    bottomleft_corner, driv.mot, &driv.meta, bike1, EolClient->shirt());
     }
 
     // Draw the foreground

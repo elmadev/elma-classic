@@ -401,10 +401,11 @@ bool menu_pic::render_intro_anim(double time) {
     // The text moves down from -SCREEN_HEIGHT to 0
     for (const text_line& line : lines) {
         int x = anchored_x_position(line.x, line.position);
+        int y = line.y;
         if (center_vertically) {
-            internal_error("menu_pic::render_intro_anim should not center vertically!");
+            y += SCREEN_HEIGHT / 2 - 240;
         }
-        MenuFont->write(ScreenBuffer, x, line.y + frame - SCREEN_HEIGHT, line.text.c_str());
+        MenuFont->write(ScreenBuffer, x, y + frame - SCREEN_HEIGHT, line.text.c_str());
     }
 
     // The helmet moves down from -SCREEN_HEIGHT to 0

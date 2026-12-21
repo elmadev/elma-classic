@@ -60,6 +60,43 @@ struct lgr {
 
 using lgr_info = std::vector<lgr>;
 
+struct eol_version {
+    int major;
+    int minor;
+    int patch;
+    int beta;
+
+    bool operator<(const eol_version& other) const {
+        if (major != other.major) {
+            return major < other.major;
+        }
+        if (minor != other.minor) {
+            return minor < other.minor;
+        }
+        if (patch != other.patch) {
+            return patch < other.patch;
+        }
+
+        int a = beta;
+        int b = other.beta;
+        if (a == 0) {
+            a = std::numeric_limits<int>::max();
+        }
+        if (b == 0) {
+            b = std::numeric_limits<int>::max();
+        }
+        return a < b;
+    }
+};
+
+struct zip_comment {
+    eol_version version;
+};
+
+struct zip_file_info {
+    bool overwrite;
+};
+
 } // namespace api_type
 
 #endif

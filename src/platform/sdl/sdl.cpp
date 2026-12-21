@@ -42,6 +42,12 @@ void message_box(const char* text) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Message", text, SDLWindow);
 }
 
+void platform_open_url(const char* url) {
+    if (SDL_OpenURL(url) < 0) {
+        message_box(SDL_GetError());
+    }
+}
+
 long long get_milliseconds() { return SDL_GetTicks64(); }
 
 static void refresh_software_surface() {

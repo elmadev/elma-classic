@@ -287,7 +287,20 @@ sdl2_dep = dependency('sdl2',
     }
 )
 
-deps += [gl_dep, libcurl_dep, nlohmann_json_dep, sdl2_dep]
+minizip_ng_dep = dependency('minizip',
+    default_options: {
+        'bsd': 'disabled',
+        'iconv': 'disabled',
+        'tests': 'disabled',
+        'bzip2': 'disabled',
+        'lzma': 'disabled',
+        'wzaes': 'disabled',
+        'zlib': 'enabled',
+        'zstd': 'disabled',
+    }
+)
+
+deps += [gl_dep, libcurl_dep, minizip_ng_dep, nlohmann_json_dep, sdl2_dep]
 
 executable(
     'elma',

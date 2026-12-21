@@ -1,6 +1,7 @@
 #ifndef API_TYPES_H
 #define API_TYPES_H
 
+#include "eol/version.h"
 #include <chrono>
 #include <cstdint>
 #include <optional>
@@ -59,6 +60,15 @@ struct lgr {
 };
 
 using lgr_info = std::vector<lgr>;
+
+struct zip_comment {
+    eol_version minimum_version;
+    eol_version version;
+};
+
+struct zip_file_info {
+    bool overwrite;
+};
 
 } // namespace api_type
 

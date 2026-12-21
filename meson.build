@@ -289,7 +289,25 @@ sdl2_dep = dependency('sdl2',
     }
 )
 
-deps += [gl_dep, libcurl_dep, nlohmann_json_dep, sdl2_dep]
+zlib_ng_dep = dependency('zlib-ng', 
+    static: true
+)
+
+minizip_ng_dep = dependency('minizip',
+    static: true,
+    default_options: {
+        'bsd': 'disabled',
+        'iconv': 'disabled',
+        'tests': 'disabled',
+        'bzip2': 'disabled',
+        'lzma': 'disabled',
+        'wzaes': 'disabled',
+        'zlib': 'enabled', # requires zlib_ng_dep
+        'zstd': 'disabled',
+    }
+)
+
+deps += [gl_dep, libcurl_dep, zlib_ng_dep, minizip_ng_dep, nlohmann_json_dep, sdl2_dep]
 
 data_files = custom_target(
     'data_files',

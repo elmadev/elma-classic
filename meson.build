@@ -30,6 +30,7 @@ endif
 base_sources = files(
     'src/api/api.cpp',
     'src/api/curl_wrapper.cpp',
+    'src/api/deserialize.cpp',
     'src/box.cpp',
     'src/debug/profiler.cpp',
     'src/editor/canvas.cpp',
@@ -345,12 +346,14 @@ test(
 
 test_sources = base_sources + files(
     'tests/main.cpp',
+    'tests/test_api_api.cpp',
     'tests/test_main.cpp',
     'tests/test_menu_play.cpp',
     'tests/test_util_util.cpp',
 )
 
 test_list = [
+    'test_api_api_async_lgr_info',
     'test_main_internal_error',
     'test_menu_play_format_rec_name',
     'test_menu_play_update_top_ten',

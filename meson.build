@@ -388,6 +388,7 @@ test_sources = base_sources + files(
     'tests/test_eol_version.cpp',
     'tests/test_main.cpp',
     'tests/test_menu_play.cpp',
+    'tests/test_update.cpp',
     'tests/test_util_util.cpp',
 )
 
@@ -399,6 +400,9 @@ test_list = [
     'test_main_internal_error',
     'test_menu_play_format_rec_name',
     'test_menu_play_update_top_ten',
+    'test_update_update_invalid_new',
+    'test_update_update_invalid_old',
+    'test_update_update_valid',
     'test_util_util_text_parse_ascii_digit',
 ]
 

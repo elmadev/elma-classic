@@ -17,7 +17,6 @@ logger& logger::instance() {
 logger::logger() {
     namespace fs = std::filesystem;
 
-    constexpr const char LOG_FILENAME[] = "eol.log";
     constexpr uintmax_t MAX_LOG_FILE_SIZE = 5 * 1024 * 1024; // 5 MiB
     constexpr size_t MAX_KEPT_LOG_FILES = 5;
     std::error_code ec;

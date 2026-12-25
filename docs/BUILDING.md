@@ -9,7 +9,7 @@ This project uses [Meson](https://mesonbuild.com/) as its build system.
 
 ### Installing Meson and Ninja
 
-**Meson** (1.10.0 or later) and **Ninja** are required to build this project.
+**Meson** (1.11.0 or later) and **Ninja** are required to build this project.
 
 - On macOS:
 

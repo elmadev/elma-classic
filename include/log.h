@@ -7,6 +7,8 @@
 #include <source_location>
 #include <string_view>
 
+constexpr const char LOG_FILENAME[] = "eol.log";
+
 enum class LogLevel { Debug, Info, Warn, Error, Fatal };
 
 template <> struct std::formatter<LogLevel> : std::formatter<std::string_view> {

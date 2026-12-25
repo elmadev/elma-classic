@@ -29,7 +29,7 @@ polygon::polygon() {
 }
 
 polygon::~polygon() {
-    delete vertices;
+    delete[] vertices;
     vertices = nullptr;
 }
 
@@ -88,7 +88,7 @@ bool polygon::insert_vertex(int v) {
             new_vertices[i].x = vertices[i].x;
             new_vertices[i].y = vertices[i].y;
         }
-        delete vertices;
+        delete[] vertices;
         vertices = new_vertices;
     }
 

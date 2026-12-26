@@ -1,4 +1,6 @@
-project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.2.0', default_options: ['cpp_std=c++20'])
+project('elma', 'c', 'cpp', version: '1.4.0.beta1', meson_version: '>=1.11.0', default_options: ['cpp_std=c++20'])
+
+python = import('python').find_installation()
 
 version_parts = meson.project_version().split('.')
 add_project_arguments('-DELMA_VERSION="@0@"'.format(meson.project_version()), language: 'cpp')
@@ -288,9 +290,24 @@ sdl2_dep = dependency('sdl2',
 
 deps += [gl_dep, libcurl_dep, nlohmann_json_dep, sdl2_dep]
 
+data_files = custom_target(
+    'data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/data/',
+        '@BUILD_ROOT@',
+        'false', # don't overwrite
+    ],
+    output: ['data_files_nothing'],
+)
+
 executable(
     'elma',
     elma_sources,
+    data_files,
     include_directories: elma_inc,
     cpp_args: cpp_args,
     link_args: link_args,
@@ -331,7 +348,8 @@ endif
 
 # Test Suite
 
-python = import('python').find_installation()
+test_folder = 'test'
+
 test(
     'settings::reset_keys()',
     python,
@@ -345,12 +363,15 @@ test(
 
 test_sources = base_sources + files(
     'tests/main.cpp',
+    'tests/test_eol_checkpoint.cpp',
     'tests/test_main.cpp',
     'tests/test_menu_play.cpp',
     'tests/test_util_util.cpp',
 )
 
 test_list = [
+    'test_eol_checkpoint_endpoint_pointers',
+    'test_eol_checkpoint_save_load',
     'test_main_internal_error',
     'test_menu_play_format_rec_name',
     'test_menu_play_update_top_ten',
@@ -364,21 +385,53 @@ endforeach
 
 test_conf = configuration_data()
 test_conf.set('MESON_TEST_LIST', test_macro)
+test_conf.set('MESON_TEST_FOLDER', '"' + test_folder + '"')
 test_header = configure_file(
     output: 'meson_test_list.h',
     configuration: test_conf,
+)
+
+test_data_files = custom_target(
+    'test_data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/data/',
+        '@BUILD_ROOT@/' + test_folder + '/',
+        'false', # don't overwrite
+    ],
+    output: ['test_data_files_nothing'],
+)
+
+test_test_data_files = custom_target(
+    'test_test_data_files',
+    build_by_default: false,
+    build_always_stale: true,
+    command: [
+        python,
+        files('copy_folder.py'),
+        '@SOURCE_ROOT@/tests/data/',
+        '@BUILD_ROOT@/' + test_folder + '/',
+        'true', # overwrite
+    ],
+    output: ['test_test_data_files_nothing'],
 )
 
 test_exec = executable(
     'tests',
     test_sources,
     test_header,
+    test_data_files,
+    test_test_data_files,
     include_directories: test_inc,
     cpp_args: cpp_args,
     link_args: link_args,
     dependencies: deps,
     win_subsystem: win_subsystem,
     build_by_default: false,
+    build_subdir: 'test',
 )
 
 foreach test_name : test_list

@@ -1,7 +1,7 @@
 #include "main.h"
-#include "api/api.h"
 #include "log.h"
 #include "meson_test_list.h"
+#include "platform/api.h"
 #include "tests.h"
 #include <cstring>
 

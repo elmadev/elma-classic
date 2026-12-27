@@ -1,5 +1,4 @@
 #include "systems_init.h"
-#include "api/api.h"
 #include "editor/canvas.h"
 #include "editor/editor.h"
 #include "eol/eol.h"
@@ -11,6 +10,7 @@
 #include "physics/init.h"
 #include "pic/abc8.h"
 #include "pic/surface.h"
+#include "platform/api.h"
 #include "platform/implementation.h"
 #include "renderer/render.h"
 #include "util/stopwatch.h"

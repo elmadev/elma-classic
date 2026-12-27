@@ -319,7 +319,7 @@ executable(
 clang_tidy = find_program('clang-tidy', 'clang-tidy-21', required: false)
 lint_files = run_command('git', '-C', meson.project_source_root(), 'ls-files', '*.cpp', '*.c', 'include/*.h', check: false)
 if clang_tidy.found() and lint_files.returncode() == 0
-    clang_tidy_args = ['--allow-no-checks', '--warnings-as-errors=*', '-quiet', '-p', meson.project_build_root()]
+    clang_tidy_args = ['--allow-no-checks', '--warnings-as-errors=*', '-quiet', '--extra-arg=-xc++', '--extra-arg=-std=c++20', '-p', meson.project_build_root()]
 
     # clang-cl rejects the debug CRT together with -fsanitize=address, so
     # analyze with the release CRT (last /M flag wins). Appending extra args

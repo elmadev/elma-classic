@@ -89,6 +89,7 @@ void eol::reset() {
     battle_queue_.clear();
     set_table(TableType::None);
     spy_kuski_id.reset();
+    apple_battle_apple_taken_ = false;
 }
 
 static void set_short_nick(const std::string& nick, char* short_nick) {
@@ -537,6 +538,8 @@ void eol::download_battle_level() {
 
 void eol::enter_level(const char* level_name, const level* lev, EnterMode mode, driver* driv1,
                       driver* driv2) {
+    apple_battle_apple_taken_ = false;
+
     struct enter_level el{
         .lev = lev, .name = level_name, .mode = mode, .driv1 = driv1, .driv2 = driv2};
     proto.send(el);

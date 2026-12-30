@@ -85,6 +85,8 @@ class eol {
     void render_battle_countdown(pic8& dest, abc8& large_font, abc8& data_font) const;
 
     bool in_apple_battle() const;
+    // Was any apple taken this run (in an apple battle)
+    bool apple_battle_apple_taken() const { return apple_battle_apple_taken_; }
     bool battle_hides_exit() const;
     bool battle_hides_times() const;
     std::optional<BattleAttributes::Kind> battle_cripples() const;
@@ -188,6 +190,7 @@ class eol {
     bool is_team_chat = false;
     std::optional<unsigned int> pm_kuski_id;
     bool levels_locked_ = true;
+    bool apple_battle_apple_taken_ = false;
 };
 
 extern eol* EolClient;

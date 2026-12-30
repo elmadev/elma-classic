@@ -1,5 +1,6 @@
 #include "menu/play.h"
 #include "editor/editor.h"
+#include "eol/eol.h"
 #include "eol/settings.h"
 #include "game/game.h"
 #include "game/level_load.h"
@@ -272,6 +273,7 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
 
     // Check if we should auto save replay
     bool should_save = false;
+    bool is_apple_battle_rec = false;
     switch (EolSettings->automatically_save_replay()) {
     case AutoSaveReplay::Never:
         break;
@@ -286,10 +288,15 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
         break;
     }
 
+    if (EolSettings->automatically_save_apple_battle_replay() &&
+        EolClient->apple_battle_apple_taken()) {
+        should_save = true;
+        is_apple_battle_rec = true;
+    }
+
     if (!should_save) {
         return std::nullopt;
     }
-    ELMA_ASSERT(time >= 0);
 
     // Generate replay name
     std::string level_name;
@@ -304,13 +311,13 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
     int i = 1;
 
     // Check for replay name conflicts
-    std::string path = format_rec_name(level_name, player, time, i, false);
+    std::string path = format_rec_name(level_name, player, time, i, is_apple_battle_rec);
     if (path.empty()) {
         return std::nullopt;
     }
     while (std::filesystem::exists(std::format("rec/{}", path))) {
         i++;
-        path = format_rec_name(level_name, player, time, i, false);
+        path = format_rec_name(level_name, player, time, i, is_apple_battle_rec);
         if (path.empty()) {
             return std::nullopt;
         }

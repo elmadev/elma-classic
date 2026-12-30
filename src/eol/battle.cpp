@@ -228,6 +228,7 @@ void apple_battle_progress::apply(const level& lev) const {
 void eol::record_apple_for_apple_battle(int object_index) {
     if (in_apple_battle()) {
         online_apple_battle.record(object_index);
+        apple_battle_apple_taken_ = true;
     }
 }
 

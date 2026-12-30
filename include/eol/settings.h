@@ -233,6 +233,7 @@ class eol_settings {
     Default<ChatVisibility> chat_visibility_{ChatVisibility::Shown};
     Default<ShownTo> shown_to_{ShownTo::Everyone};
     Default<AutoSaveReplay> automatically_save_replay_{AutoSaveReplay::Never};
+    Default<bool> automatically_save_apple_battle_replay_{false};
 
     Default<CheckpointsEnabled> checkpoints_enabled_{CheckpointsEnabled::BothIfLinear};
     Default<VerticalAlign> checkpoint_table_vertical_pos_{VerticalAlign::Bottom};
@@ -388,6 +389,7 @@ class eol_settings {
     DECLARE_SETTING(chat_visibility);
     DECLARE_SETTING_CUSTOM(shown_to);
     DECLARE_SETTING(automatically_save_replay);
+    DECLARE_SETTING(automatically_save_apple_battle_replay);
 
     DECLARE_SETTING(checkpoints_enabled);
     DECLARE_SETTING(checkpoint_table_vertical_pos);

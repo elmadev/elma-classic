@@ -706,6 +706,7 @@ void menu_options() {
             std::pair{AutoSaveReplay::Finished, "All Finished"},
         };
         ENUM_OPTION("Auto Save Replay:", automatically_save_replay, AUTO_SAVE_REPLAY);
+        BOOL_OPTION("Save Apple Battle Recs:", automatically_save_apple_battle_replay);
 
         static constexpr std::array CHECKPOINTS_ENABLED{
             std::pair{CheckpointsEnabled::Never, "Never"},

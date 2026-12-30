@@ -662,6 +662,7 @@ void from_json(const json& j, combo_scancode& r) { r = combo_scancode((unsigned 
     JSON_FIELD(chat_visibility)                                                                    \
     JSON_FIELD(shown_to)                                                                           \
     JSON_FIELD(automatically_save_replay)                                                          \
+    JSON_FIELD(automatically_save_apple_battle_replay)                                             \
                                                                                                    \
     JSON_FIELD(checkpoints_enabled)                                                                \
     JSON_FIELD(checkpoint_table_vertical_pos)                                                      \

@@ -273,23 +273,23 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
     recorder::save_rec_file(LAST_REC_FILENAME, lev.level_id);
 
     // Check if we should auto save replay
+    bool should_save = false;
     switch (EolSettings->automatically_save_replay()) {
     case AutoSaveReplay::Never:
-        return std::nullopt;
+        break;
     case AutoSaveReplay::Finished:
-        if (rank < 0) {
-            return std::nullopt;
-        }
+        should_save = rank >= 0;
         break;
     case AutoSaveReplay::TopTen:
-        if (rank < 0 || rank > 9) {
-            return std::nullopt;
-        }
+        should_save = rank >= 0 && rank <= 9;
         break;
     case AutoSaveReplay::BestTime:
-        if (rank != 0) {
-            return std::nullopt;
-        }
+        should_save = rank == 0;
+        break;
+    }
+
+    if (!should_save) {
+        return std::nullopt;
     }
     ELMA_ASSERT(time >= 0);
 

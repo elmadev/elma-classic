@@ -334,10 +334,10 @@ endif
 
 python = import('python').find_installation()
 test(
-    'settings::reset_keys()',
+    'test_settings_reset_keys()',
     python,
     args: [files(
-        'tests/test_reset_keys.py',
+        'tests/test_settings_reset_keys.py',
         'include/eol/settings.h',
         'src/eol/settings.cpp'
     )],

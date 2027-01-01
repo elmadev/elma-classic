@@ -217,13 +217,11 @@ void replay_from_file(const char* filename) {
     }
 }
 
-std::string format_rec_name(const std::string& level_name, char player, int time, int i) {
-    // Excel column style numbering, except "a" is ""
-    // "", "b", "c", ..., "z", "aa", "ab"
+std::string format_rec_name(const std::string& level_name, char player, int time, int i,
+                            bool apple_battle_rec) {
+    // Excel column style numbering.
+    // "a", "b", "c", ..., "z", "aa", "ab"
     const auto base26 = [](int value) -> std::string {
-        if (value == 1) {
-            return "";
-        }
         std::string result = "";
         while (value > 0) {
             int mod = (value - 1) % 26;
@@ -246,8 +244,8 @@ std::string format_rec_name(const std::string& level_name, char player, int time
         return result;
     };
 
-    std::string version = base26(i);
-    std::string time_str = format_time(time);
+    std::string version = (apple_battle_rec || i > 1) ? base26(i) : "";
+    std::string time_str = apple_battle_rec ? "apl" : format_time(time);
 
     // Trim down the length of the replay file to fit within the maximum length
     int len = level_name.length() + sizeof(player) + time_str.length() +
@@ -306,13 +304,13 @@ std::optional<std::string> auto_save_rec(level& lev, int rank, int internal_inde
     int i = 1;
 
     // Check for replay name conflicts
-    std::string path = format_rec_name(level_name, player, time, i);
+    std::string path = format_rec_name(level_name, player, time, i, false);
     if (path.empty()) {
         return std::nullopt;
     }
     while (std::filesystem::exists(std::format("rec/{}", path))) {
         i++;
-        path = format_rec_name(level_name, player, time, i);
+        path = format_rec_name(level_name, player, time, i, false);
         if (path.empty()) {
             return std::nullopt;
         }

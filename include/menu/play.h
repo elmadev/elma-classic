@@ -1,6 +1,8 @@
 #ifndef MENU_PLAY_H
 #define MENU_PLAY_H
 
+#include <string>
+
 void menu_play();
 
 void replay_from_file(const char* filename);
@@ -20,5 +22,8 @@ MenuLevel menu_level(int internal_index, bool nav_on_play_next, int time, const 
                      int rank, const char* external_filename);
 
 void loading_screen();
+
+std::string format_rec_name(const std::string& level_name, char player, int time, int i,
+                            bool apple_battle_rec);
 
 #endif

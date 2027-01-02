@@ -4,6 +4,8 @@
 #include <source_location>
 #include <string>
 
+extern char* ExeName;
+
 [[noreturn]] void quit();
 
 [[noreturn]] void internal_error(const std::string& message,
